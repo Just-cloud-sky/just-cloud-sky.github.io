@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>just cloud 감상 전광판</title>
+<meta name="description" content="구름을 보고 떠오른 말을 남기면 전광판에 흘러갑니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050a18">
+<meta property="og:title" content="just cloud 감상 전광판">
+<meta property="og:description" content="구름을 보고 떠오른 말을 남기면 전광판에 흘러갑니다.">
+<meta property="og:image" content="https://just-cloud-sky.github.io/share.jpg">
+<link rel="icon" href="data:,">
+<link rel="preload" href="galmuri11.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Galmuri11;src:url(galmuri11.woff2) format('woff2')}
+@font-face{font-family:Galmuri14;src:url(galmuri14.woff2) format('woff2')}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:#050a18;color:#eef5ff;font:17px/1.6 system-ui,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;word-break:keep-all}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #7cc8ff;outline-offset:3px}
+#wall{position:fixed;inset:0;overflow:hidden}
+#wall canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sky{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sky #sky{--s:max(64px,9.5vh);top:var(--s);height:calc(100% - var(--s))}
+.sky #wall canvas{height:max(64px,9.5vh);bottom:auto;border-bottom:4px solid #02050d}
+#join{position:absolute;right:2.2vw;bottom:calc(16vh + 2.2vw);display:flex;flex-direction:column;align-items:center;gap:.5vw;padding:1vw;width:17vw;border-radius:6px;background:#fff;color:#0b1730;text-decoration:none;font-weight:700;font-size:max(12px,1.25vw);line-height:1.35;text-align:center}
+#join svg{width:100%;height:auto;display:block}
+.sky #join{right:20px;bottom:20px;width:max(112px,9vw);padding:10px;font-size:max(11px,.85vw);gap:6px}
+#ask{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:15px 26px;border-radius:999px;background:#fff;color:#0b1730;font-weight:700;text-decoration:none;white-space:nowrap}
+main{max-width:560px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom))}
+h1{font:400 30px/1.35 Galmuri14,sans-serif;margin:22px 0 6px}
+main p{margin:0 0 20px;color:#b4c6ea}
+#look{display:block;width:100%;height:190px;border-radius:6px}
+label,legend{display:block;font-weight:600;margin:0 0 8px;padding:0}
+label span{font-weight:400;color:#93a8d4}
+textarea,input[type=text],input[type=password]{width:100%;padding:14px 16px;border:1px solid #33508f;border-radius:10px;background:#0d1a3a;font-size:18px}
+textarea{height:104px;resize:none;display:block}
+textarea::placeholder,input::placeholder{color:#8298c8}
+.row{display:flex;justify-content:space-between;margin:6px 0 18px;font-size:15px;color:#93a8d4;min-height:24px}
+fieldset{border:0;margin:20px 0 24px;padding:0}
+.tint{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tint label{margin:0;position:relative;font-weight:600}
+.tint input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.tint b{display:block;padding:13px 0;text-align:center;border-radius:10px;border:2px solid #22386e;color:var(--k)}
+.tint input:checked+b{border-color:var(--k);background:#132552}
+.tint input:focus-visible+b{outline:3px solid #7cc8ff;outline-offset:3px}
+.go{width:100%;min-height:58px;border:0;border-radius:12px;background:#fff;color:#0b1730;font-weight:700;font-size:18px;cursor:pointer}
+.go:disabled{opacity:.45;cursor:default}
+.say{min-height:27px;margin:14px 0 0;color:#ffb48c}.say.ok{color:#9fd8ff}
+.note{font-size:15px;margin-top:18px!important}
+.test{padding:12px 16px;border-radius:10px;background:#3a2412;color:#ffd0ad!important;font-size:15px}
+a{color:#9fd8ff}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid #1d3570}
+#list div{flex:1;min-width:0;overflow-wrap:anywhere}#list small{display:block;color:#93a8d4}
+#list button{flex:none;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid #ff9a66;background:none;color:#ffb48c;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-aspect-ratio:1/1){#join{display:none}}
+@media (min-aspect-ratio:1/1){#ask:not(.only){display:none}}
+</style>
+</head>
+<body>
+<section id="wall" aria-label="감상 전광판" hidden>
+<canvas aria-hidden="true"></canvas>
+<ul class="sr" id="read"></ul>
+<a id="join" href="#write"><svg viewBox="0 0 37 37" shape-rendering="crispEdges" role="img" aria-label="감상 남기기 QR 코드"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#0b1730" d="M2 2.5h7m3 0h1m1 0h1m4 0h1m3 0h2m3 0h7m-33 1h1m5 0h1m4 0h5m2 0h1m1 0h2m2 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m2 0h1m1 0h3m2 0h4m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h4m4 0h1m1 0h4m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m4 0h2m2 0h2m1 0h1m2 0h2m3 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h1m2 0h1m1 0h1m1 0h1m5 0h1m2 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m4 0h2m1 0h1m1 0h1m1 0h1m1 0h1m-22 1h2m3 0h1m3 0h1m1 0h1m3 0h1m1 0h3m2 0h2m1 0h2m1 0h1m-30 1h2m1 0h3m2 0h7m1 0h1m2 0h2m2 0h1m2 0h1m2 0h1m1 0h2m-33 1h3m3 0h1m2 0h1m2 0h2m2 0h4m1 0h1m1 0h3m3 0h2m1 0h1m-29 1h2m2 0h1m1 0h2m4 0h1m2 0h1m4 0h2m1 0h3m1 0h1m-32 1h3m1 0h3m1 0h1m1 0h1m2 0h2m2 0h3m2 0h3m1 0h2m3 0h1m-29 1h1m6 0h1m1 0h1m1 0h1m1 0h1m2 0h3m1 0h2m1 0h2m1 0h1m1 0h2m-33 1h1m1 0h2m2 0h3m2 0h1m3 0h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m-33 1h2m1 0h3m1 0h1m1 0h3m2 0h2m1 0h2m4 0h7m-26 1h1m1 0h1m3 0h1m1 0h2m2 0h3m7 0h2m1 0h1m1 0h1m-30 1h1m1 0h2m2 0h1m2 0h2m1 0h2m3 0h3m1 0h2m1 0h1m2 0h1m2 0h1m-33 1h5m1 0h1m1 0h1m1 0h6m1 0h1m1 0h1m3 0h1m3 0h1m1 0h2m1 0h1m-31 1h1m5 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h2m-33 1h9m2 0h3m1 0h1m1 0h1m2 0h1m1 0h6m4 0h1m-28 1h1m3 0h2m1 0h1m3 0h6m1 0h2m1 0h1m3 0h1m1 0h1m-33 1h4m1 0h2m2 0h1m1 0h1m3 0h6m2 0h3m1 0h1m1 0h2m1 0h1m-31 1h2m1 0h1m6 0h1m2 0h1m1 0h1m1 0h1m2 0h2m2 0h1m2 0h1m1 0h1m-32 1h5m1 0h1m2 0h3m3 0h2m1 0h3m2 0h6m-21 1h3m1 0h2m1 0h2m1 0h2m2 0h3m3 0h1m3 0h1m-33 1h7m2 0h1m1 0h1m1 0h3m3 0h2m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h1m1 0h1m1 0h2m1 0h1m3 0h1m1 0h3m3 0h2m2 0h1m-33 1h1m1 0h3m1 0h1m3 0h2m1 0h1m3 0h1m1 0h1m3 0h6m-29 1h1m1 0h3m1 0h1m2 0h5m1 0h1m1 0h4m1 0h2m1 0h1m1 0h3m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m2 0h1m1 0h1m2 0h1m2 0h2m1 0h3m-33 1h1m5 0h1m1 0h3m2 0h2m1 0h1m1 0h3m1 0h1m1 0h6m-30 1h7m6 0h2m2 0h1m1 0h2m3 0h1m2 0h3m2 0h1"/></svg><span>휴대폰으로<br>감상 남기기</span></a>
+<a id="ask" href="#write">감상 남기기</a>
+</section>
+<main id="write" hidden>
+<canvas id="look" aria-hidden="true"></canvas>
+<h1>감상 남기기</h1>
+<p>구름을 보고 떠오른 말을 적어 주세요. 전광판에 바로 흘러갑니다.</p>
+<p class="test" id="test" hidden>시험 모드입니다. 지금 남긴 글은 이 기기에서만 보입니다.</p>
+<form>
+<label for="t">감상</label>
+<textarea id="t" maxlength="60" required placeholder="예: 비 오는 구름이 제일 좋았어요" enterkeyhint="done"></textarea>
+<div class="row"><span>모두가 보는 곳이니 연락처는 적지 마세요.</span><output id="left" for="t">0/60</output></div>
+<label for="n">이름 <span>(안 적어도 됩니다)</span></label>
+<input type="text" id="n" maxlength="10" autocomplete="off">
+<fieldset><legend>글자 색</legend><div class="tint"></div></fieldset>
+<button class="go">전광판에 띄우기</button>
+<p class="say" role="status"></p>
+</form>
+<p class="note"><a href="#">전광판 보기</a></p>
+</main>
+<main id="admin" hidden>
+<h1>감상 관리</h1>
+<p>지운 글은 10초 안에 모든 전광판에서 사라집니다.</p>
+<form id="login"><label for="pw">비밀번호</label><input type="password" id="pw" autocomplete="current-password" required><p></p><button class="go">들어가기</button></form>
+<p class="say" role="status"></p>
+<ul id="list"></ul>
+</main>
+<script src="config.js"></script>
+<script type="module">
+import {Led, COLORS} from './led.js';
+import {shared, add, list, watch, login, remove, problem} from './store.js';
+const $ = s => document.querySelector(s), sky = new URLSearchParams(location.search).has('sky'); let wall, look, busyUntil = 0;
+document.documentElement.classList.toggle('sky',sky); $('#test').hidden = shared;
+COLORS.forEach(([n,k],i)=>{ const l = document.createElement('label'); l.style.setProperty('--k',k); l.innerHTML = `<input type="radio" name="c" value="${i}"${i?'':' checked'}><b>${n}</b>`; $('.tint').append(l); });
+const clean = s => s.replace(/\s+/g,' ').trim(), form = $('#write form'), say = (box,m,ok) => { const p = $(box+' .say'); p.textContent = m; p.classList.toggle('ok',!!ok); };
+const draft = () => ({t:clean($('#t').value), n:clean($('#n').value), c:+form.c.value});
+function preview() { const d = draft(); $('#left').textContent = $('#t').value.length+'/60'; if (look) { look.now = d.t ? d : {hint:true,t:'여기에 이렇게 보여요',n:d.n,c:d.c}; look.show = null; } }
+form.addEventListener('input',()=>{ say('#write',''); preview(); });
+$('#t').addEventListener('keydown',e=>{ if (e.key==='Enter'&&!e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+form.addEventListener('submit',async e=>{ e.preventDefault(); const d = draft(), b = form.querySelector('.go'); if (!d.t) return say('#write','감상을 적어 주세요.');
+  const p = problem(d.t)||problem(d.n); if (p) return say('#write',p); const wait = Math.ceil((busyUntil-Date.now())/1000); if (wait>0) return say('#write',wait+'초 뒤에 하나 더 남길 수 있어요.');
+  b.disabled = true; say('#write','보내는 중…',true);
+  try { await add(d); busyUntil = Date.now()+15000; $('#t').value = ''; preview(); say('#write','전광판에 올라갔어요. 고맙습니다.',true); } catch (x) { console.warn(x); say('#write',x.status===403?'이 글은 올릴 수 없어요. 다른 말로 적어 주세요.':'보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
+  b.disabled = false; });
+async function manage() { const items = await list(100); $('#login').hidden = true; $('#list').replaceChildren(...items.map(m=>{ const li = document.createElement('li'), d = document.createElement('div'), s = document.createElement('small'), b = document.createElement('button');
+  d.textContent = m.t; s.textContent = (m.n||'이름 없음')+' · '+new Date(m.at).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'}); d.append(s); b.textContent = '지우기';
+  b.onclick = async () => { b.disabled = true; try { await remove(m.id); li.remove(); say('#admin','지웠습니다.',true); } catch { b.disabled = false; say('#admin','지우지 못했습니다. 새로 고친 뒤 다시 들어와 주세요.'); } }; li.append(d,b); return li; })); if (!items.length) say('#admin','아직 감상이 없습니다.',true); }
+$('#login').addEventListener('submit',async e=>{ e.preventDefault(); say('#admin','확인하는 중…',true); try { await login($('#pw').value); $('#pw').value = ''; say('#admin',''); await manage(); } catch (x) { console.warn(x); say('#admin',/PASSWORD|CREDENTIAL|EMAIL/.test(x.message)?'비밀번호가 맞지 않습니다.':'들어가지 못했습니다. 잠시 뒤 다시 해 주세요.'); } });
+function route() { const h = location.hash.slice(1), v = h==='write'||h==='admin' ? h : 'wall'; for (const id of ['wall','write','admin']) $('#'+id).hidden = id!==v;
+  document.title = v==='write' ? '감상 남기기 - just cloud' : 'just cloud 감상 전광판'; scrollTo(0,0);
+  if (v==='write') { look ||= new Led($('#look'),{cols:112,preview:true}); preview(); }
+  if (v==='admin' && !shared) manage();
+  if (v==='wall' && !wall) { if (sky) { const f = document.createElement('iframe'); f.id = 'sky'; f.src = '../'; f.title = 'just cloud 구름'; f.allow = 'fullscreen; screen-wake-lock; autoplay'; $('#wall').prepend(f); }
+    wall = new Led($('#wall canvas'),{rows:sky?19:135,strip:sky}); $('#join').hidden = !shared; $('#ask').classList.toggle('only',!shared&&!sky);
+    const room = () => { if (!sky) $('#join').style.bottom = ((wall.rowsOf()*16+10)*wall.p/wall.d)+'px'; const j = $('#join').getBoundingClientRect(); wall.inset = sky||!j.width ? 0 : Math.ceil((innerWidth-j.left+10)*wall.d/wall.p); const a = $('#ask').getBoundingClientRect(); wall.foot = a.width&&!sky ? Math.ceil((innerHeight-a.top+10)*wall.d/wall.p) : 0; wall.show = null; }; addEventListener('resize',()=>setTimeout(room,60)); room();
+    watch((items,fresh)=>{ wall.set(items,fresh); $('#read').replaceChildren(...items.map(m=>{ const li = document.createElement('li'); li.textContent = m.t+(m.n?' - '+m.n:''); return li; })); },ok=>wall.live = ok);
+    const lock = () => navigator.wakeLock?.request('screen').catch(()=>{}); lock(); document.addEventListener('visibilitychange',()=>{ if (!document.hidden) lock(); }); } }
+addEventListener('hashchange',route); route();
+</script>
+</body>
+</html>
