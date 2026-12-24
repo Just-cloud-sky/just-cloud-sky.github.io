@@ -91,9 +91,11 @@ a{color:#9fd8ff}
 <ul id="list"></ul>
 </main>
 <script src="config.js"></script>
+<script>try { new RegExp('(?<=a)b','u'); } catch (e) { document.body.innerHTML = '<main><h1>감상 남기기</h1><p>이 휴대폰의 소프트웨어가 오래되어 전광판을 열 수 없어요. 업데이트한 뒤 다시 열어 주세요.</p></main>'; }</script>
 <script type="module">
 import {Led, COLORS} from './led.js';
-import {shared, add, list, watch, login, remove, problem} from './store.js';
+import {shared, add, list, watch, login, remove} from './store.js';
+import {problem, showable} from './filter.js';
 const $ = s => document.querySelector(s), sky = new URLSearchParams(location.search).has('sky'); let wall, look, busyUntil = 0;
 document.documentElement.classList.toggle('sky',sky); $('#test').hidden = shared;
 COLORS.forEach(([n,k],i)=>{ const l = document.createElement('label'); l.style.setProperty('--k',k); l.innerHTML = `<input type="radio" name="c" value="${i}"${i?'':' checked'}><b>${n}</b>`; $('.tint').append(l); });
@@ -103,12 +105,12 @@ function preview() { const d = draft(); $('#left').textContent = $('#t').value.l
 form.addEventListener('input',()=>{ say('#write',''); preview(); });
 $('#t').addEventListener('keydown',e=>{ if (e.key==='Enter'&&!e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
 form.addEventListener('submit',async e=>{ e.preventDefault(); const d = draft(), b = form.querySelector('.go'); if (!d.t) return say('#write','감상을 적어 주세요.');
-  const p = problem(d.t)||problem(d.n); if (p) return say('#write',p); const wait = Math.ceil((busyUntil-Date.now())/1000); if (wait>0) return say('#write',wait+'초 뒤에 하나 더 남길 수 있어요.');
+  const p = problem(d.t)||problem(d.n)||problem(d.t+' '+d.n); if (p) return say('#write',p); const wait = Math.ceil((busyUntil-Date.now())/1000); if (wait>0) return say('#write',wait+'초 뒤에 하나 더 남길 수 있어요.');
   b.disabled = true; say('#write','보내는 중…',true);
   try { await add(d); busyUntil = Date.now()+15000; $('#t').value = ''; preview(); say('#write','전광판에 올라갔어요. 고맙습니다.',true); } catch (x) { console.warn(x); say('#write',x.status===403?'이 글은 올릴 수 없어요. 다른 말로 적어 주세요.':'보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
   b.disabled = false; });
 async function manage() { const items = await list(100); $('#login').hidden = true; $('#list').replaceChildren(...items.map(m=>{ const li = document.createElement('li'), d = document.createElement('div'), s = document.createElement('small'), b = document.createElement('button');
-  d.textContent = m.t; s.textContent = (m.n||'이름 없음')+' · '+new Date(m.at).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'}); d.append(s); b.textContent = '지우기';
+  d.textContent = m.t; s.textContent = (showable(m)?'':'필터가 숨김 · ')+(m.n||'이름 없음')+' · '+new Date(m.at).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'}); d.append(s); b.textContent = '지우기';
   b.onclick = async () => { b.disabled = true; try { await remove(m.id); li.remove(); say('#admin','지웠습니다.',true); } catch { b.disabled = false; say('#admin','지우지 못했습니다. 새로 고친 뒤 다시 들어와 주세요.'); } }; li.append(d,b); return li; })); if (!items.length) say('#admin','아직 감상이 없습니다.',true); }
 $('#login').addEventListener('submit',async e=>{ e.preventDefault(); say('#admin','확인하는 중…',true); try { await login($('#pw').value); $('#pw').value = ''; say('#admin',''); await manage(); } catch (x) { console.warn(x); say('#admin',/PASSWORD|CREDENTIAL|EMAIL/.test(x.message)?'비밀번호가 맞지 않습니다.':'들어가지 못했습니다. 잠시 뒤 다시 해 주세요.'); } });
 function route() { const h = location.hash.slice(1), v = h==='write'||h==='admin' ? h : 'wall'; for (const id of ['wall','write','admin']) $('#'+id).hidden = id!==v;

@@ -1,4 +1,5 @@
 // 감상을 저장하고 불러온다. 공유 모드 = Firestore REST, 시험 모드 = localStorage
+import {showable} from './filter.js';
 const B = window.BOARD || {}, SHARED = !!(B.project && B.key);
 const FS = B.host || 'https://firestore.googleapis.com', AUTH = B.auth || 'https://identitytoolkit.googleapis.com';
 const DB = `projects/${B.project}/databases/(default)/documents`, KEEP = 40, ADMIN = 'justcloud@example.com';
@@ -26,7 +27,7 @@ export async function list(limit = KEEP) { return SHARED ? (await query('board',
 // 새 글과 지워진 글을 지켜본다. 한 번 확인에 문서 두어 개만 읽어 무료 한도를 아낀다
 export function watch(onChange, onState = ()=>{}) {
   let items = [], seen = '', gone = '', timer, stop = false, first = true;
-  const emit = fresh => onChange(items, fresh);
+  const emit = fresh => onChange(items.filter(showable), fresh.filter(showable));   // 띄우기 직전에 한 번 더 거른다
   async function tick() {
     if (stop) return;
     if (!document.hidden) try {
@@ -50,12 +51,4 @@ export async function login(password) { if (!SHARED) return; token = ''; token =
 export async function remove(id) {
   if (!SHARED) return save(local().filter(m=>m.id!==id));
   await commit([{delete:`${DB}/board/${id}`}, {update:{name:`${DB}/gone/${id}`, fields:{}}, updateTransforms:stamp}]);
-}
-// 욕설, 링크, 연락처 거르기. "곱씹다", "다시 발견", "두 개 새로" 같은 말은 걸리지 않게 한다
-const BAD = /씨발|씨바|ㅅㅂ|ㅆㅂ|씹[새할]|병신|ㅂㅅ|개새[끼기ㄲ]|개색[끼기]|좆|존나|지랄|느금|니애미|창녀|섹스|(^|[^가-힣])시발(?!점|역|택시|하|했|한|된|되)|fuck|shit|bitch|cunt|nigg|faggot/i, HARD = /씨발|개새끼|좆/;
-export function problem(t) {
-  if (/https?:|www\.|\.(com|net|kr|io|org)\b/i.test(t)) return '링크는 올릴 수 없어요.';
-  if (/01\d[- .]?\d{3,4}[- .]?\d{4}|\S+@\S+\.\S+/.test(t)) return '전화번호나 이메일은 올릴 수 없어요.';
-  if (BAD.test(t) || HARD.test(t.replace(/[^\p{L}]/gu,''))) return '모두가 보는 곳이에요. 다른 말로 적어 주세요.';
-  return '';
 }
