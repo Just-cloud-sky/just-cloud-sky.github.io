@@ -106,7 +106,7 @@ body.idle{cursor:none}
 </div></div>
 </div>
 </div>
-<script src="assets.js?v=f54f822328"></script>
+<script src="assets.js?v=947afda21f"></script>
 <script>
 {
 'use strict';
@@ -467,7 +467,7 @@ function ambient(o={}) { let best, score=-1;
   for (let i=0;i<14;i++) { const a=rnd(6.283), r=Math.sqrt(rnd())*5.2, p=[Math.cos(a)*r-.6,g.gn==='뭉게구름'&&i%3===0?rnd(2.1,3.3):between(Y),Math.sin(a)*r*.85]; let s=9; for (const c of clouds) s=Math.min(s,Math.hypot(c.p[0]-p[0],(c.p[1]+c.cy-p[1])*1.7,c.p[2]-p[2])); if (s>score) { score=s; best=p; } }
   if ((mood.ov||0)>.5&&!o.goal) { const scud=clouds.filter(c=>c.scud&&c.fade<.5).length<mood.n*.28&&Math.random()<.5, q=scud?{...genus('조각구름'),scud:true}:{...g,fl:g.fl*1.12,size:Math.max(g.size,rnd(2.1,2.8))};
     best[1]=scud?rnd(.35,1.0):g.gn==='모루구름'?rnd(.7,1.1):rnd(1.45,2.2); return addCloud({p:best,rate:rnd(.07,.14),...q,...o}); }
-  let yo; const low_=/뭉게|우뚝|탑|납작/.test(g.gn), shared=mood.w[1]<1.4&&low_&&Math.random()<.72; if (shared) best[1]=clime.base+(yo=rnd(-.09,.09));   // 같은 때 핀 뭉게구름은 밑면 높이가 나란하다
+  let yo; const low_=/뭉게|우뚝|탑|납작|모루/.test(g.gn), shared=mood.w[1]<1.4&&low_&&(g.gn==='모루구름'||Math.random()<.8); if (shared) best[1]=clime.base+(yo=rnd(-.09,.09));   // 같은 때 핀 뭉게구름은 밑면 높이가 나란하다
   const sc=!shared&&mood.w[1]<1.4&&!eyeOn&&clouds.filter(c=>c.sc&&c.fade<.5).length<CONFIG.shadeClouds*mood.n; if (sc) best[1]=rnd(.7,2.3);
   if (mood.w[1]>1.4) return addCloud({p:best, rate:rnd(.07,.14), ...(sc?{goal:goalOf()}:g), sc, ...o});
   const life=lifeOf(g.size), goal=sc?goalOf():g.goal, c=addCloud({p:best, nat:1, life, rate:1.154*goal/life, ...(sc?{}:g), goal, sc, ...o}); if (c&&shared) { c.p[1]=best[1]-c.by; c.yo=yo; screen(c); } return c; }
@@ -658,7 +658,7 @@ uniform sampler3D uTau; uniform vec3 uL; uniform float uT,uFr,uStep,uDet,uIn; un
 // 구름 겉을 깎는 무늬. x: 깎는 깊이, y: 찢긴 정도(0 단단한 뭉게, 1 흩어지는 솜)
 // ph: 겉의 뭉치가 솟아오른 거리. 작은 무늬일수록 큰 무늬 위에서 더 빨리 바뀐다
 vec2 carve(vec3 q,vec3 m,vec2 pf,float lod,float fine,float lim){ float ph=pf.x; vec3 a=textureLod(uN,m*.92-vec3(0,ph*.92,-ph*.12),lod).rgb; float rg=a.b, fr=pf.y; vec3 mw=m+(a.g-.5)*vec3(.30,.16,-.30);
-  float wsp=clamp(smoothstep(.40,.10,q.y)*mix(.35,.75,fr)+smoothstep(mix(.74,.34,fr),mix(.94,.62,fr),rg)*.95,0.,1.), ft=mix(.50,1.,smoothstep(.07,.30,q.y+fr*.10)), big=mix(.70,1.30,smoothstep(.30,.60,rg)); if(ft*mix((1.-a.r)*.122*big,(1.-a.g)*.150,wsp)>lim) return vec2(9.,wsp); vec2 b=textureLod(uN,(mw-vec3(.42,1.55,-.30)*ph).yzx*2.7+vec3(0,0,.3),lod+.4).rg;
+  float wsp=clamp(smoothstep(.40,.10,q.y)*mix(.35,.75,fr)+smoothstep(mix(.74,.34,fr),mix(.94,.62,fr),rg)*.95,0.,1.), ft=mix(.62,1.,smoothstep(.015,.10,q.y+fr*.05)), big=mix(.70,1.30,smoothstep(.30,.60,rg)); if(ft*mix((1.-a.r)*.122*big,(1.-a.g)*.150,wsp)>lim) return vec2(9.,wsp); vec2 b=textureLod(uN,(mw-vec3(.42,1.55,-.30)*ph).yzx*2.7+vec3(0,0,.3),lod+.4).rg;
   float bl=(1.-a.r)*.122*big+(1.-b.r)*.052*(1.7-big), ws=(1.-a.g)*.150+(1.-b.g)*.105; if(fine>.01){ vec2 c=textureLod(uN,(mw-vec3(-.25,1.95,.35)*ph).zxy*7.6,lod*.6).rg; bl+=(1.-c.r)*.034*fine; ws+=(1.-c.g)*.060*fine; } return vec2(mix(bl,ws,wsp)*ft+(1.-ft)*.05,wsp); }
 float shade(int i,vec3 p,float lod){ vec4 a=uI0[i],b=uI1[i],c=uI2[i]; float f=field(i,p,0.); if(f<-.12/a.w) return 0.; vec3 q=(p-a.xyz)*a.w; q.xz=vec2(b.x*q.x+b.y*q.z,b.x*q.z-b.y*q.x); vec2 k=carve(vec3(q.x,q.y*abs(c.w)-uB1[i].w*.34,q.z),q+c.z*.37,uPh[i],lod,0.,f*a.w+.106); return smoothstep(0.,mix(.06,.13,k.y),f+(.106-k.x)/a.w)*mix(1.,.6,k.y); }
 const float SG=15.; const int K=8;
