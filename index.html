@@ -48,7 +48,7 @@ body.idle{cursor:none}
 .open #rows{overflow-y:auto;max-height:calc(var(--vh,100vh) - 84px - max(16px,var(--sb)));overscroll-behavior:contain;scrollbar-width:none}
 .page{grid-area:1/1;min-width:0;display:flex;flex-wrap:wrap;gap:0 18px;align-content:center;box-sizing:border-box;padding:8px 0 0;visibility:hidden}
 .page.on{visibility:inherit}
-#bar .tab{display:none;padding:0 18px}.narrow #bar .tab{padding:0 14px}.narrow #bar{gap:6px}
+#bar .tab{display:none;padding:0 18px}.narrow #bar .tab{padding:0 9px;font-size:15px}.narrow #bar{gap:4px}.narrow .open #fold{padding:0 10px}
 .open #bar .tab{display:flex}
 #bar .tab[aria-pressed=true]{background:#fff;color:#0b1730}
 .set{display:flex;gap:4px;flex:1 1 100%;margin:0 12px 10px;padding:0;border:0;min-width:0}
@@ -88,14 +88,15 @@ body.idle{cursor:none}
 .bars #temp::-moz-range-track{background:linear-gradient(90deg,#8fb9ff,#d9e6f2 45%,#ffc07a 72%,#ff7a4d)}
 .bars #humid::-webkit-slider-runnable-track{background:linear-gradient(90deg,#d8c39a,#cfe3ee 45%,#5aa6e6 78%,#2b5fa8)}
 .bars #humid::-moz-range-track{background:linear-gradient(90deg,#d8c39a,#cfe3ee 45%,#5aa6e6 78%,#2b5fa8)}
-#mass input::-webkit-slider-runnable-track{background:#ffffff59}
-#mass input::-moz-range-track{background:#ffffff59}
-#natural{flex-direction:row!important;height:44px!important}#remote #natural svg{width:20px;height:20px}
+#mass input::-webkit-slider-runnable-track,#mixer input::-webkit-slider-runnable-track{background:#ffffff59}
+#mixer span{min-width:4.6em}#mixer label:first-child{grid-column:1/-1}
+#mass input::-moz-range-track,#mixer input::-moz-range-track{background:#ffffff59}
+.set.row button{flex-direction:row;height:44px}#remote .row svg{width:20px;height:20px}
 .short #remote{bottom:max(8px,var(--sb));gap:6px}
 .short #bar button{height:44px;border-radius:22px}
 .short .set,.short .set.part,.short .set.part.three,.short .set.part.five{margin-bottom:4px}
 .short .set button{height:50px;gap:4px}
-.short #time{height:46px}.short .bars label{height:40px}.short #natural{height:40px!important}
+.short #time{height:46px}.short .bars label{height:40px}.short .set.row button{height:40px}
 .short .open #rows{max-height:calc(var(--vh,100vh) - 58px - max(8px,var(--sb)))}
 #info{position:fixed;left:max(16px,var(--sl));top:max(16px,var(--st));color:#fff;background:#0b1730d9;font:15px/1.7 system-ui,sans-serif;padding:14px 18px;border-radius:8px;white-space:pre-wrap;box-sizing:border-box;max-width:calc(100% - 32px);max-height:calc(100% - 32px);overflow:hidden;pointer-events:none}
 #info[hidden]{display:none}
@@ -109,7 +110,7 @@ body.idle{cursor:none}
 <div id="load"><i></i></div>
 <div id="info" hidden></div>
 <div id="remote" hidden>
-<div id="bar"><button id="fold" type="button" aria-expanded="false" aria-controls="panel" aria-label="조작판 펴기"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M8 18.500 15 11.500l7 7"/></svg><output></output></button><button type="button" id="turn" hidden><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="4" width="10" height="18" rx="2"/><path d="M17 16h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9M18 4.500c4 .3 6.500 2.700 6.800 6.500M22 8.800l2.800 2.700 2.600-2.900"/></svg><span>가로로 보기</span></button><button type="button" class="tab" data-page="when" aria-pressed="true" aria-controls="when">시간·날씨</button><button type="button" class="tab" data-page="cloud" aria-pressed="false" aria-controls="cloud">구름</button><button type="button" class="tab" data-page="scene" aria-pressed="false" aria-controls="scene">장면</button></div>
+<div id="bar"><button id="fold" type="button" aria-expanded="false" aria-controls="panel" aria-label="조작판 펴기"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M8 18.500 15 11.500l7 7"/></svg><output></output></button><button type="button" id="turn" hidden><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="4" width="10" height="18" rx="2"/><path d="M17 16h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9M18 4.500c4 .3 6.500 2.700 6.800 6.500M22 8.800l2.800 2.700 2.600-2.900"/></svg><span>가로로 보기</span></button><button type="button" class="tab" data-page="when" aria-pressed="true" aria-controls="when">시간·날씨</button><button type="button" class="tab" data-page="cloud" aria-pressed="false" aria-controls="cloud">구름</button><button type="button" class="tab" data-page="scene" aria-pressed="false" aria-controls="scene">장면</button><button type="button" class="tab" data-page="audio" aria-pressed="false" aria-controls="audio">소리</button></div>
 <div id="panel" inert><div id="rows">
 <div class="page on" id="when">
 <div id="time" hidden><button type="button" aria-label="시간 멈추기" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path class="stop" d="M5 3h4v16H5zM13 3h4v16h-4z"/><path class="play" d="M6 3l13 8-13 8z"/></svg></button><input type="range" min="0" max="24" step="0.05" value="9" aria-label="시간 고르기"><output></output></div>
@@ -119,12 +120,16 @@ body.idle{cursor:none}
 <div class="page" id="cloud">
 <div id="air" class="bars" hidden><label><span>기온</span><input type="range" id="temp" min="14" max="38" step="0.5" value="27" aria-label="기온"><output></output></label><label><span>습도</span><input type="range" id="humid" min="25" max="98" step="1" value="64" aria-label="습도"><output></output></label></div>
 <div id="mass" class="bars" hidden><label><span>구름 양</span><input type="range" data-mass="n" min="0" max="200" step="5" value="100" aria-label="구름 양"><output></output></label><label><span>밀도</span><input type="range" data-mass="den" min="20" max="200" step="5" value="100" aria-label="구름 밀도"><output></output></label><label><span>크기</span><input type="range" data-mass="size" min="60" max="150" step="5" value="100" aria-label="구름 크기"><output></output></label><label><span>빠르기</span><input type="range" data-mass="spd" min="20" max="300" step="10" value="100" aria-label="구름 빠르기"><output></output></label></div>
-<fieldset class="set" aria-label="되돌리기"><button type="button" id="natural"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M7 12.500A9 9 0 1 1 6.500 18M6 6v7h7"/></svg><span>처음대로</span></button></fieldset>
+<fieldset class="set row" aria-label="되돌리기"><button type="button" id="natural"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M7 12.500A9 9 0 1 1 6.500 18M6 6v7h7"/></svg><span>처음대로</span></button></fieldset>
 </div>
 <div class="page" id="scene">
 <fieldset class="set part" id="views" aria-label="시점"><button type="button" id="normal" aria-pressed="false"><svg viewBox="0 0 30 30" aria-hidden="true"><path transform="translate(0 -2)" d="M9 21h12.500a4.500 4.500 0 0 0 .5-9A7 7 0 0 0 8.500 12.200 4.450 4.450 0 0 0 9 21Z"/><path d="M4 25.500c2-1.500 3.700-1.500 5.500 0s3.700 1.500 5.500 0 3.700-1.500 5.500 0 3.500 1.500 5.500 0"/></svg><span>하늘</span></button><button type="button" id="view" aria-pressed="false"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 4 26 10 15 16 4 10Z"/><path d="M4 10v9l11 6 11-6v-9M15 16v9"/></svg><span>미니어처</span></button><button type="button" id="sat" aria-pressed="false"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="7.500"/><path d="M5.500 20.500C2.500 24 3 26 6 25.300c6-1.500 16-10.500 19-16.300 1.400-2.800.4-4.300-3.300-2.500"/></svg><span>위성</span></button><button type="button" id="home"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 14.500 15 6l10 8.500M8 12.500V24h14V12.500"/></svg><span>처음 방향</span></button></fieldset>
 <fieldset class="set part five" id="calls" aria-label="부르기"><button type="button" id="jet"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 17.500 26 6 18.500 25l-4-8.500Z M14.500 16.500 26 6"/></svg><span>비행기</span></button><button type="button" id="high"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 25 17.500 11.500M7 26.500 19 14M16 8.500l8.500-3-3 8.500Z"/></svg><span>고공 비행</span></button><button type="button" id="birds"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 13c4-3 7-2 8.500 2C13 11 16 10 20 13M15 21c2.700-2 5-1.500 6 1.500 1-3 3.300-3.500 6-1.500"/></svg><span>철새</span></button><button type="button" id="link"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 22.500h.01M9 18.500h.01M14 14.500h.01M19 10.500h.01M24 6.500h.01" stroke-width="3.600"/><path d="M21 21.500v4M19 23.500h4M7 6v3M5.500 7.500h3"/></svg><span>스타링크</span></button><button type="button" id="ship"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 18h22l-3.500 7h-15ZM9 18v-6h9l3 6M13 12V7"/></svg><span>배</span></button></fieldset>
-<fieldset class="set part three" id="screen" aria-label="화면과 소리"><button type="button" id="sound" aria-pressed="true"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 12v6h4.500l6 5V7l-6 5ZM19.500 11.500a5 5 0 0 1 0 7M22.500 8a10 10 0 0 1 0 14"/></svg><span>소리</span></button><button type="button" id="full" aria-pressed="false"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 11V5h6M19 5h6v6M25 19v6h-6M11 25H5v-6"/></svg><span>전체 화면</span></button><button type="button" id="turn2" hidden><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="4" width="10" height="18" rx="2"/><path d="M17 16h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9M18 4.500c4 .3 6.500 2.700 6.800 6.500M22 8.800l2.800 2.700 2.600-2.900"/></svg><span>가로로</span></button><button type="button" id="stat" aria-pressed="false"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="10.500"/><path d="M15 14v7M15 9.500v.1"/></svg><span>상태</span></button></fieldset>
+<fieldset class="set part three" id="screen" aria-label="화면"><button type="button" id="full" aria-pressed="false"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 11V5h6M19 5h6v6M25 19v6h-6M11 25H5v-6"/></svg><span>전체 화면</span></button><button type="button" id="turn2" hidden><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="4" width="10" height="18" rx="2"/><path d="M17 16h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9M18 4.500c4 .3 6.500 2.700 6.800 6.500M22 8.800l2.800 2.700 2.600-2.900"/></svg><span>가로로</span></button><button type="button" id="stat" aria-pressed="false"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="10.500"/><path d="M15 14v7M15 9.500v.1"/></svg><span>상태</span></button></fieldset>
+</div>
+<div class="page" id="audio">
+<div id="mixer" class="bars"><label><span>전체</span><input type="range" data-mix="all" min="0" max="200" step="5" value="100" aria-label="전체 소리 크기"><output></output></label><label><span>파도·바람</span><input type="range" data-mix="sea" min="0" max="200" step="5" value="100" aria-label="파도와 바람 소리"><output></output></label><label><span>비·천둥</span><input type="range" data-mix="rain" min="0" max="200" step="5" value="100" aria-label="비와 천둥 소리"><output></output></label><label><span>새·풀벌레</span><input type="range" data-mix="life" min="0" max="200" step="5" value="100" aria-label="새와 풀벌레 소리"><output></output></label><label><span>터치음</span><input type="range" data-mix="touch" min="0" max="200" step="5" value="100" aria-label="손을 댈 때 나는 소리"><output></output></label></div>
+<fieldset class="set row" aria-label="소리 켜기와 되돌리기"><button type="button" id="sound" aria-pressed="true"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 12v6h4.500l6 5V7l-6 5ZM19.500 11.500a5 5 0 0 1 0 7M22.500 8a10 10 0 0 1 0 14"/></svg><span>소리 켜짐</span></button><button type="button" id="remix"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M7 12.500A9 9 0 1 1 6.500 18M6 6v7h7"/></svg><span>처음대로</span></button></fieldset>
 </div>
 </div></div>
 </div>
@@ -580,73 +585,54 @@ function stepTouches(dt) {
     if (look.length===2) { const [a,b]=look, d1=Math.hypot(a.t.x-b.t.x,a.t.y-b.t.y), d0=Math.hypot(a.t.x-a.mx-b.t.x+b.mx,a.t.y-a.my-b.t.y+b.my); if (d1>d0) aim((a.t.x+b.t.x)/2,(a.t.y+b.t.y)/2); if (d1<.9) cam.vd+=(-Math.log(Math.max(d1,.02)/Math.max(d0,.02))/dt*.7-cam.vd)*q; } }
 }
 
-/* ───────────── 소리 (모두 실시간 합성) ─────────────
-   잡음 하나를 반복하지 않는다. 바람은 낮은 결의 돌풍, 바다는 한 번씩 밀려왔다 스러지는 파도, 비는 물방울 하나하나, 초원은 풀 스치는 소리와 새, 밤에는 풀벌레.
-   조용함도 소리의 일부다: 맑은 날에는 거의 들리지 않을 만큼 낮게 깔린다 */
-const sound = { ctx:null, on:true, lastTick:0, notes:0, at:-9, nextWave:0, nextBird:0, gust:0,
+/* ───────────── 소리 ─────────────
+   파도, 바람, 비, 천둥, 새, 풀벌레는 자연에서 녹음한 소리(sounds.js)다. 날씨와 필드에 맞춰 크기만 천천히 섞는다. 손끝의 음만 그 자리에서 만든다.
+   조용함도 소리의 일부다: 맑은 날에는 파도 소리가 멀리서 들릴 만큼만 깔린다 */
+const sound = { ctx:null, on:true, lastTick:0, notes:0, at:-9, buf:{}, mix:{all:1,sea:1,rain:1,life:1,touch:1},
   start(ctx) { try { this.make(ctx); } catch (e) { console.warn(e); this.ctx=null; this.start=()=>{}; } },   // 소리가 안 되는 기기에서도 구름은 그대로 보인다
+  level() { return this.on?CONFIG.volume*this.mix.all:0; },
+  setMix(o,keep=true) { for (const k in this.mix) if (Number.isFinite(o[k])) this.mix[k]=clamp(o[k],0,2); if (keep) try { localStorage.setItem('just-cloud-sound',JSON.stringify(this.mix)); } catch {}
+    if (this.ctx) { const t=this.ctx.currentTime; this.out.gain.setTargetAtTime(this.level(),t,.12); for (const k in this.bus) this.bus[k].gain.setTargetAtTime(this.mix[k]**1.5,t,.12); } },
+  // 녹음은 처음 필요해질 때 하나씩 푼다
+  need(k) { const b=this.buf[k]; if (b!==undefined) return b; const q=window.SOUNDS&&window.SOUNDS[k]; if (!q) return null; this.buf[k]=null; const s=atob(q[0]), u=new Uint8Array(s.length); for (let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); q[0]=''; const ok=b=>{ b.len=q[1]; this.buf[k]=b; }; this.ctx.decodeAudioData(u.buffer,ok,()=>{})?.catch?.(()=>{}); return null; },
   make(ctx) {
-    if (this.ctx) { if (this.ctx.state==='suspended') this.ctx.resume().catch(()=>{}); return; }
+    if (this.ctx) { if (this.ctx.state==='suspended'&&!document.hidden) this.ctx.resume().catch(()=>{}); return; }
     const AC=window.AudioContext||window.webkitAudioContext; if (!ctx&&!AC) return;
-    const a=this.ctx=ctx||new AC(), R=()=>Math.random()*2-1;
-    this.jobs=[]; this.pink=this.brown=null;   // 녹음은 화면이 멈칫하지 않게 조금씩 나눠 만든다
-    // 이음매 없이 도는 녹음 만들기: 끝을 처음에 겹쳐 녹인다
-    const loop=(name,sec,sr,f,ch=1)=>{ const self=this; this.jobs.push((function*(){ const n=sec*sr|0, x=sr*1.5|0, b=a.createBuffer(ch,n,sr); for (let c=0;c<ch;c++) { const q=new Float32Array(n+x); yield* f(q,sr,c); let e=0; const o=b.getChannelData(c); for (let i=0;i<n;i++) { if (i%65536===0) yield; o[i]=i<x?q[i]*Math.sqrt(i/x)+q[n+i]*Math.sqrt(1-i/x):q[i]; e+=o[i]*o[i]; } e=.1/Math.sqrt(e/n+1e-12); for (let i=0;i<n;i++) o[i]*=e; } self[name]=b; })()); };
-    const pink=function*(q) { let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0; for (let i=0;i<q.length;i++) { if (i%16384===0) yield; const w=R(); b0=.99886*b0+w*.0555179; b1=.99332*b1+w*.0750759; b2=.969*b2+w*.153852; b3=.8665*b3+w*.3104856; b4=.55*b4+w*.5329522; b5=-.7616*b5-w*.016898; q[i]=b0+b1+b2+b3+b4+b5+w*.18; } };
-    const brown=function*(q) { let v=0; for (let i=0;i<q.length;i++) { if (i%32768===0) yield; q[i]=v=v*.9965+R()*.05; } };
-    // 물방울: 닿는 순간의 아주 짧은 톡, 이어 물속 공기방울이 우는 짧은 음. 큰 방울은 드물고 작은 방울이 많다
-    const drops=(rate,lo,hi,len,tap)=>function*(q,sr) { const N=q.length/sr*rate|0; for (let k=0;k<N;k++) { if (k%48===0) yield; const i=Math.random()*q.length|0, A=Math.pow(Math.random(),3.2)+.03, f=lo*Math.pow(hi/lo,Math.random()), L=Math.min(q.length-i,sr*len*(.4+Math.random())|0), d=5/L; let ph=Math.random()*6.283, w=0; const dp=6.283*f/sr;
-      for (let j=0;j<L;j++) { const e=Math.exp(-j*d)*Math.min(1,j/6); ph+=dp*(1+.35*j/L); w+=(R()-w)*.45; q[i+j]+=A*e*(Math.sin(ph)*(1-tap)+w*tap*Math.exp(-j*d*3)*2.2); } } };
-    loop('pink',23,24000,pink); loop('brown',19,12000,brown);
-    loop('wash',9,32000,drops(2600,900,5200,.0035,.8),1); loop('patter',13,32000,drops(46,700,3600,.016,.42),1);
-    loop('leaf',11,32000,function*(q,sr) { for (let k=0,N=q.length/sr*420|0;k<N;k++) { if (k%64===0) yield; const i=Math.random()*q.length|0, L=Math.min(q.length-i,sr*(.002+Math.random()*.010)|0), A=Math.pow(Math.random(),2.5); let w=0,v=0; const s=.25+Math.random()*.5; for (let j=0;j<L;j++) { const u=R(); w+=(u-w)*s; v+=(w-v)*.12; q[i+j]+=A*(w-v)*Math.sin(Math.PI*j/L); } } });
-    loop('bug',17,32000,function*(q,sr,c) { for (const [f,p,A,x] of [[3950,.62,1,.2],[4420,.78,.6,.8],[3580,1.05,.45,.5],[4710,.55,.28,.95]]) { const g=A*(c?x:1-x); let t=Math.random()*p; while (t<q.length/sr) { yield; if (Math.random()<.93) for (let k=0;k<3;k++) { const i=(t+k*.034)*sr|0, L=.021*sr|0; for (let j=0;j<L&&i+j<q.length;j++) q[i+j]+=g*Math.pow(Math.sin(Math.PI*j/L),1.5)*(Math.sin(6.283*f*j/sr)+.12*Math.sin(12.566*f*j/sr)); } else t+=1+Math.random()*3; t+=p*(.94+Math.random()*.12); } } },2);
-    // 나가는 길: 구름 속이나 하늘 높은 곳에서는 먹먹해진다
-    this.out=a.createGain(); this.out.gain.setValueAtTime(0,a.currentTime); this.out.gain.setTargetAtTime(this.on?CONFIG.volume:0,a.currentTime+.05,1.6);
-    this.air=a.createBiquadFilter(); this.air.type='lowpass'; this.air.frequency.value=9000; this.air.Q.value=.3;
-    const lim=a.createDynamicsCompressor(); lim.threshold.value=-14; lim.knee.value=12; lim.ratio.value=5; lim.attack.value=.01; lim.release.value=.4; this.cut=a.createBiquadFilter(); this.cut.type='highpass'; this.cut.frequency.value=55; this.cut.Q.value=.5; this.cut.connect(this.air); this.air.connect(this.out).connect(lim).connect(a.destination);
-    const ir=a.createBuffer(2,a.sampleRate*4.2|0,a.sampleRate); for (let c=0;c<2;c++) { const q=ir.getChannelData(c); let w=0; for (let i=0;i<q.length;i++) { const u=i/q.length; w+=(R()-w)*(.32*Math.pow(1-u,2)+.02); q[i]=w*Math.pow(1-u,2.6)*Math.min(1,i/900); } }
-    this.rev=a.createConvolver(); this.rev.buffer=ir; const rg=a.createGain(); rg.gain.value=.7; this.rev.connect(rg).connect(this.cut);
-    // 깔리는 소리: 같은 녹음을 다른 자리, 다른 빠르기로 왼쪽과 오른쪽에 둔다
-    const bed=(name,type,f,q)=>{ let g=null; const fs=[], join=buf=>{ g=a.createGain(); g.gain.value=0; for (const x of buf.numberOfChannels>1?[0]:[-1,1]) { const s=a.createBufferSource(), b=a.createBiquadFilter(), p=a.createStereoPanner(); s.buffer=buf; s.loop=true; s.playbackRate.value=1+x*.043; b.type=type; b.frequency.value=f; b.Q.value=q; p.pan.value=x*.75; s.connect(b).connect(p).connect(g); s.start(0,rnd(buf.duration)); fs.push(b.frequency); } g.connect(this.cut); };
-      return (v,fr,k=.9)=>{ if (!g) { if (!this[name]) return; join(this[name]); } const t=a.currentTime; g.gain.setTargetAtTime(v,t,k); if (fr) for (const [i,z] of fs.entries()) z.setTargetAtTime(fr*(1+i*.12),t,k); }; };
-    this.low=bed('pink','lowpass',220,.4); this.mid=bed('pink','bandpass',480,.55); this.swell=bed('brown','lowpass',150,.3); this.grass=bed('leaf','lowpass',4200,.3);
-    this.rainFar=bed('wash','lowpass',2600,.2); this.rainNear=bed('patter','lowpass',5600,.2); this.rainLow=bed('pink','lowpass',420,.3); this.bugs=bed('bug','lowpass',5200,.2); this.plane=bed('brown','lowpass',210,.3);
-    this.nextWave=a.currentTime+1.2; this.nextBird=a.currentTime+6; if (!ctx) a.resume().catch(()=>{});
+    const a=this.ctx=ctx||new AC(), F=(type,f,q=.4)=>{ const b=a.createBiquadFilter(); b.type=type; b.frequency.value=f; b.Q.value=q; return b; };
+    if (!window.SOUNDS) { const s=document.createElement('script'); s.src='sounds.js?v=cabd50dc0f'; document.head.append(s); }
+    this.out=a.createGain(); this.out.gain.setValueAtTime(0,a.currentTime); this.out.gain.setTargetAtTime(this.level(),a.currentTime+.05,1.4);
+    // 나가는 길: 구름 속이나 하늘 높은 곳에서는 소리가 멀어진다
+    this.air=F('lowpass',18000,.2); const cut=this.cut=F('highpass',70), lim=a.createDynamicsCompressor(); lim.threshold.value=-10; lim.knee.value=10; lim.ratio.value=4; lim.attack.value=.02; lim.release.value=.5; cut.connect(this.air).connect(this.out).connect(lim).connect(a.destination);
+    this.bus={}; for (const k of ['sea','rain','life','touch']) { const g=this.bus[k]=a.createGain(); g.gain.value=this.mix[k]**1.5; g.connect(k==='touch'?this.out:cut); }
+    const ir=a.createBuffer(2,a.sampleRate*3.6|0,a.sampleRate); for (let c=0;c<2;c++) { const q=ir.getChannelData(c); let w=0; for (let i=0;i<q.length;i++) { const u=i/q.length; w+=(Math.random()*2-1-w)*(.30*Math.pow(1-u,2)+.02); q[i]=w*Math.pow(1-u,2.8)*Math.min(1,i/1400); } }
+    this.rev=a.createConvolver(); this.rev.buffer=ir; this.wetT=a.createGain(); this.wetT.gain.value=.55; this.rev.connect(this.wetT).connect(this.bus.touch);
+    // 같은 녹음을 다른 자리에서 두 번 틀어 천천히 주고받는다. 되풀이가 귀에 띄지 않는다
+    const bed=(name,bus,rate,seed,type,f)=>{ let g=null, V=[], b; return (v,both=0,fr,k=1.6)=>{ if (!g) { if (v<.0008) return; const B=this.need(name); if (!B) return; g=a.createGain(); g.gain.value=0; if (type) { b=F(type,f); g.connect(b).connect(this.bus[bus]); } else g.connect(this.bus[bus]); const o0=rnd(B.len);
+        for (const [i,r] of rate.entries()) { const s=a.createBufferSource(), h=a.createGain(); s.buffer=B; s.loop=true; s.loopStart=.13; s.loopEnd=.13+B.len; s.playbackRate.value=r; h.gain.value=i?0:1; s.connect(h).connect(g); s.start(0,.13+(o0+i*B.len*.47)%B.len); V.push(h.gain); } }
+      const t=a.currentTime, x=smooth(.25,.75,this.wob(t*.045,seed)); g.gain.setTargetAtTime(v,t,k); V[0].setTargetAtTime(lerp(Math.cos(x*1.571),1,both),t,3); if (V[1]) V[1].setTargetAtTime(lerp(Math.sin(x*1.571),1,both),t,3); if (b&&fr) b.frequency.setTargetAtTime(fr,t,k); }; };
+    this.sea=bed('waves','sea',[1,.93],3); this.breeze=bed('wind','sea',[1,.79],5,'lowpass',900); this.shower=bed('rain','rain',[1,.9],7,'lowpass',9000); this.birds=bed('birds','life',[1],9); this.bugs=bed('night','life',[1,.965],11); this.plane=bed('wind','sea',[.5],13,'lowpass',420);
+    if (!ctx) { a.resume().catch(()=>{}); document.addEventListener('visibilitychange',()=>{ document.hidden?a.suspend().catch(()=>{}):a.resume().catch(()=>{}); }); }
   },
   wob(t,s) { const i=Math.floor(t+s*57), f=t+s*57-i, h=n=>{ const v=Math.sin(n*127.1+s*311.7)*43758.5453; return v-Math.floor(v); }; return lerp(h(i),h(i+1),f*f*(3-2*f)); },
-  update() { if (!this.ctx) return; const t=this.ctx.currentTime; if (this.jobs.length) for (const e=performance.now()+3; this.jobs.length&&performance.now()<e;) if (this.jobs[0].next().done) this.jobs.shift();
-    if (t-this.at<.12) return; this.at=t;
-    const sp=smooth(.2,.6,satK), q=1-sp, st=wild()*q, rn=clamp(rainAll*1.5+st*.25,0,1)*q, W=clamp(wind*2.6+st*.7,0,1), inn=clamp(cam.in||0,0,1), nt=smooth(.60,.68,day)*(1-smooth(.93,.98,day)), m=1-.45*mini;
-    const gu=this.gust=Math.pow(this.wob(t*.13,1),2.1)*.85+this.wob(t*.41,2)*.18*this.wob(t*.13,1), g=(.10+1.15*gu)*(.35+W);   // 돌풍: 오래 잔잔하다가 이따금 한 번 불어온다
-    this.air.frequency.setTargetAtTime(lerp(lerp(9000,6000,nt),650,Math.max(inn,sp*.9)),t,.7);
-    this.low((.026+.36*g)*m*(1-.35*sp)*(gnd===2?1.15:1),150+260*g+60*st,1.1); this.mid(Math.pow(g,1.6)*.17*m*q,330+520*g,.9);
-    this.swell(gnd===0?(.06+.26*st)*m*q:0,130+90*st,1.5); this.grass(gnd===1?Math.pow(g,1.35)*.13*m*q*(1-inn):0,2600+1800*g,.7);
-    this.rainFar(Math.pow(rn,1.25)*.20*m,2000+3000*rn,1.4); this.rainNear(Math.sqrt(rn)*(1-.45*rn)*.105*m,0,1.4); this.rainLow(rn*rn*.16*m,0,1.4);
-    this.bugs(gnd===1?nt*.030*(1-smooth(.02,.2,rn))*(1-W*.6)*q*m*(1-inn):0,0,3);
-    let pl=0; if (jet&&jet.p) { const d=Math.hypot(...jet.p.map((v,i)=>v-cam.p[i])); pl=.30*Math.exp(-d*.11)*q; } this.plane(pl,130+pl*500,1.8);
-    if (t>=this.nextWave) { const cal=1-.55*st; if (gnd===0&&q>.3) this.wave(rnd(.55,1)*(1+st*.9)*m*q*(1-.5*inn)); this.nextWave=t+rnd(4.2,9.5)*cal; }
-    if (t>=this.nextBird) { if (gnd===1&&nt<.1&&rn<.05&&st<.05&&q>.5) this.bird(); this.nextBird=t+rnd(7,24); } },
-  // 파도 하나: 낮게 부풀다 부서지고, 거품이 길게 스러진다
-  wave(v) { if (!this.pink) return; const a=this.ctx, t=a.currentTime, up=rnd(1.8,3.4), dn=rnd(3.8,6.5), p=a.createStereoPanner(), x=rnd(-.7,.7); p.pan.setValueAtTime(x,t); p.pan.linearRampToValueAtTime(x*.4,t+up+dn); p.connect(this.cut); let last;
-    for (const [A,f0,f1,f2,ty,d] of [[.24*v,190,560*(1+v*.3),190,'lowpass',0],[.15*v,700,2100,800,'bandpass',.75]]) { const s=a.createBufferSource(), b=a.createBiquadFilter(), g=a.createGain(), T0=t+up*d, u=up*(1-d*.55), e=T0+u+dn*(1+d*.3); s.buffer=this.pink; s.loop=true; s.playbackRate.value=rnd(.86,1.12); b.type=ty; b.Q.value=ty==='bandpass'?.45:.3;
-      b.frequency.setValueAtTime(f0,T0); b.frequency.exponentialRampToValueAtTime(f1,T0+u); b.frequency.exponentialRampToValueAtTime(f2,e); { const D=e-T0, N=96, c=new Float32Array(N), top=u/D; for (let i=0;i<N;i++) { const z=i/(N-1); c[i]=A*(z<top?Math.pow(Math.sin(Math.PI/2*z/top),2.4):Math.exp(-4.2*(z-top)/(1-top))*(1-Math.pow((z-top)/(1-top),3))); } g.gain.setValueAtTime(0,t); g.gain.setValueCurveAtTime(c,T0,D); } s.connect(b).connect(g).connect(p); s.start(t,rnd(20)); s.stop(e+1.2); last=s; } last.onended=()=>p.disconnect(); },
-  // 멀리서 지저귀는 새
-  bird() { const a=this.ctx, x=rnd(-.8,.8), p=a.createStereoPanner(), l=a.createBiquadFilter(), dry=a.createGain(); p.pan.value=x; l.type='lowpass'; l.frequency.value=4800; dry.gain.value=.35; l.connect(p); p.connect(dry).connect(this.cut); p.connect(this.rev); let t=a.currentTime+.05; const F=rnd(2300,3300), A=rnd(.006,.014), N=3+Math.random()*6|0; let o;
-    for (let k=0;k<N;k++) { const L=rnd(.05,.15), f=F*rnd(.86,1.22), g=a.createGain(); o=a.createOscillator(); o.frequency.setValueAtTime(f*rnd(.85,1.1),t); o.frequency.exponentialRampToValueAtTime(f*rnd(1.05,1.3),t+L*.4); o.frequency.exponentialRampToValueAtTime(f*rnd(.75,1),t+L); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(A*rnd(.5,1),t+L*.3); g.gain.exponentialRampToValueAtTime(.00002,t+L); o.connect(g).connect(l); o.start(t); o.stop(t+L+.02); t+=L+rnd(.03,.14)+(Math.random()<.2?.25:0); } o.onended=()=>setTimeout(()=>{ p.disconnect(); dry.disconnect(); },60); },
-  pan(x) { const p=this.ctx.createStereoPanner(); p.pan.value=clamp(x*2-1,-1,1)*.8; return p; },
-  // 손끝에서 구름이 피어나는 소리: 부드러운 숨과 멀리 울리는 낮은 음
-  touch(x,y) { if (!this.ctx||!this.pink||this.notes>8) return; const a=this.ctx, t=a.currentTime, S=[0,2,4,7,9], n=clamp(y*11|0,0,10), f=130.8*Math.pow(2,(S[n%5]+12*(n/5|0))/12), g=a.createGain(), p=this.pan(x), dry=a.createGain(); this.notes++; dry.gain.value=.4;
-    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.034,t+.7); g.gain.setTargetAtTime(0,t+.8,1.15); g.connect(p); p.connect(dry).connect(this.cut); p.connect(this.rev);
-    [[1,1],[1.0014,.5],[2.001,.10]].forEach(([m,v],i)=>{ const o=a.createOscillator(), q=a.createGain(); o.frequency.value=f*m; q.gain.value=v; o.connect(q).connect(g); o.start(t); o.stop(t+6.5); if(!i) o.onended=()=>{ this.notes--; p.disconnect(); dry.disconnect(); }; });
-    const s=a.createBufferSource(), b=a.createBiquadFilter(), h=a.createGain(); s.buffer=this.pink; s.loop=true; b.type='bandpass'; b.Q.value=.7; b.frequency.setValueAtTime(260,t); b.frequency.exponentialRampToValueAtTime(900,t+.8); b.frequency.exponentialRampToValueAtTime(300,t+2.6); h.gain.setValueAtTime(0,t); h.gain.linearRampToValueAtTime(.11,t+.55); h.gain.setTargetAtTime(0,t+.6,.6); s.connect(b).connect(h).connect(p); s.start(t,rnd(20)); s.stop(t+4); },
-  // 천둥: 가까우면 갈라지는 소리 뒤로, 구름과 바다에 부딪힌 울림이 겹겹이 굴러온다
-  thunder(x,delay) { if (!this.ctx||!this.brown||satK>.5) return; const a=this.ctx, t=a.currentTime+delay, near=clamp(1-delay/2.2,0,1), L=rnd(6.5,10.5), p=this.pan(x); let s;
-    const roll=(buf,f0,f1,A,L,n,at)=>{ s=a.createBufferSource(); const b=a.createBiquadFilter(), g=a.createGain(); s.buffer=buf; s.loop=true; s.playbackRate.value=rnd(.75,1.1); b.type='lowpass'; b.Q.value=.3; b.frequency.setValueAtTime(f0,at); b.frequency.exponentialRampToValueAtTime(f1,at+L*.7); g.gain.setValueAtTime(0,at); let q=at+rnd(.05,.25)*(1.3-near); g.gain.linearRampToValueAtTime(A*rnd(.6,1),q); for (let i=1;i<n;i++) { q+=rnd(.18,1.5*L/n); if (q>at+L*.82) break; g.gain.linearRampToValueAtTime(A*rnd(.18,.9)*Math.pow(1-(q-at)/L,1.3),q); } g.gain.linearRampToValueAtTime(0,at+L); s.connect(b).connect(g).connect(p); s.start(at,rnd(10)); s.stop(at+L+.1); };
-    if (near>.35) roll(this.pink,2600*near,240,.55*near,rnd(1.1,1.9),6,t); roll(this.brown,320+380*near,75,.95*(.45+.55*near),L,13,t+.04); p.connect(this.cut); p.connect(this.rev); s.onended=()=>p.disconnect(); },
+  update() { if (!this.ctx) return; const t=this.ctx.currentTime; if (t-this.at<.15) return; this.at=t;
+    const sp=smooth(.2,.6,satK), q=1-sp, st=wild()*q, rn=clamp(rainAll*1.5+st*.25,0,1)*q, W=clamp(wind*2.6+st*.7,0,1), inn=clamp(cam.in||0,0,1), nt=smooth(.60,.68,day)*(1-smooth(.93,.98,day)), m=1-.45*mini, dry=1-smooth(.02,.25,rn);
+    const gu=this.wob(t*.12,1), g=(.12+.88*gu*gu)*(.30+W);   // 돌풍: 오래 잔잔하다가 이따금 한 번 불어온다
+    this.air.frequency.setTargetAtTime(lerp(18000,1500,Math.max(inn*.85,sp)),t,.8);
+    this.sea(gnd===0?(.145+.07*W+.24*st)*m*q*(1-.45*inn)*(1-.25*rn):0,st);
+    this.breeze((gnd===0?.010:gnd===2?.030:.014)*(.4+.6*q)+(gnd===2?.16:.10)*Math.pow(g,1.3)*m*(1+sp*-.6),st,650+1100*g);
+    this.shower(rn>.01?(.05+.17*Math.pow(rn,1.2))*m*(1-.3*inn):0,smooth(.5,1,rn),4200+6500*rn);
+    this.birds(gnd===1?(1-nt)*dry*(1-st)*.42*(1-W*.4)*m*q*(1-inn*.7):0,0,0,3); this.bugs(gnd===1?nt*dry*.10*(1-W*.5)*m*q*(1-inn*.7):0,0,0,3);
+    let pl=0; if (jet&&jet.p) pl=.22*Math.exp(-Math.hypot(...jet.p.map((v,i)=>v-cam.p[i]))*.11)*q; this.plane(pl); if (gloom>.2||mood.ov>.8) this.need('thunder'); },
+  pan(x,to) { const p=this.ctx.createStereoPanner?this.ctx.createStereoPanner():this.ctx.createGain(); if (p.pan) p.pan.value=clamp(x*2-1,-1,1)*.7; p.connect(to); return p; },
+  // 손끝에서 구름이 피어나는 소리: 부드럽게 울리는 둥근 종. 어느 음을 함께 눌러도 어울린다
+  touch(x,y) { if (!this.ctx||this.notes>8) return; const a=this.ctx, t=a.currentTime+.01, S=[0,2,4,7,9], n=clamp(y*11|0,0,10), f=196*Math.pow(2,(S[n%5]+12*(n/5|0))/12), p=this.pan(x,this.bus.touch), g=a.createGain(); p.connect(this.rev); g.connect(p); this.notes++;
+    [[1,.050,2.0],[2,.010,1.1],[3.0,.0035,.5],[.5,.016,2.4]].forEach(([k,v,d],i)=>{ const o=a.createOscillator(), e=a.createGain(); o.frequency.value=f*k; e.gain.setValueAtTime(0,t); e.gain.linearRampToValueAtTime(v,t+.09); e.gain.setTargetAtTime(0,t+.10,d*.42); o.connect(e).connect(g); o.start(t); o.stop(t+6); if (!i) o.onended=()=>{ this.notes--; setTimeout(()=>p.disconnect(),4000); }; }); },
+  // 천둥: 실제 천둥을 거리에 따라 다른 빠르기와 먹먹함으로
+  thunder(x,delay) { if (!this.ctx||satK>.5) return; const B=this.need('thunder'); if (!B) return; const a=this.ctx, t=a.currentTime+delay+.02, near=clamp(1-delay/2.2,0,1), s=a.createBufferSource(), b=a.createBiquadFilter(), g=a.createGain(), p=this.pan(x,this.bus.rain); s.buffer=B; s.playbackRate.value=rnd(.72,.92)+.16*near; b.type='lowpass'; b.Q.value=.3; b.frequency.value=700+5200*near*near; g.gain.value=(.13+.24*near)*rnd(.75,1.1);
+    s.connect(b).connect(g).connect(p); s.start(t); s.onended=()=>p.disconnect(); },
   // 우박이 톡
-  tick(x) { if (!this.ctx) return; const a=this.ctx, t=a.currentTime; if (t-this.lastTick<.07) return; this.lastTick=t; const o=a.createOscillator(), g=a.createGain(), p=this.pan(x), f=rnd(900,2100); o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*.72,t+.03);
-    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(rnd(.006,.022),t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+rnd(.03,.07)); o.connect(g).connect(p); p.connect(this.cut); p.connect(this.rev); o.start(t); o.stop(t+.09); o.onended=()=>p.disconnect(); }
+  tick(x) { if (!this.ctx) return; const a=this.ctx, t=a.currentTime; if (t-this.lastTick<.09) return; this.lastTick=t; const o=a.createOscillator(), g=a.createGain(), p=this.pan(x,this.bus.rain), f=rnd(700,1500); o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*.8,t+.05);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(rnd(.004,.014),t+.003); g.gain.exponentialRampToValueAtTime(.0001,t+rnd(.05,.10)); o.connect(g).connect(p); o.start(t); o.stop(t+.12); o.onended=()=>p.disconnect(); }
 };
 
 /* ───────────── 하루의 색 · 해 · 달 · 별 ───────────── */
@@ -1454,12 +1440,12 @@ function loop(now) {
   requestAnimationFrame(loop); const ms=now-last; last=now; if (ms<=0) return; adapt(ms);
   let left=Math.min(ms/1000,.2); while (left>.001) { const d=Math.min(left,.034); step(d); left-=d; }
   const q=TIMER&&qs.length<6?gl.createQuery():null; if (q) gl.beginQuery(TIMER.TIME_ELAPSED_EXT,q); draw(); if (q) { gl.endQuery(TIMER.TIME_ELAPSED_EXT); qs.push(q); } sound.update();
-  if (frame%4===0) { showTime(); showAir(); showMass(); syncRemote(now); } if (now-lastMove>2500) document.body.classList.add('idle');
-  if (!info.hidden&&frame%20===0) info.textContent=`${moodName}${mood.rain?` (${[...new Set(rainMix)].join(', ')})`:''} · ${((day*24+6)%24)|0}시 · ${(1000/avg).toFixed(0)} fps${gpu?` (그래픽 ${gpu.toFixed(1)}ms)`:''} · 화질 ${LEVELS.length-level}/${LEVELS.length} · ${canvas.width}×${canvas.height}${CONFIG.quality!==null?' 고정':''} · 터치 ${touches.size} · 구름 ${clouds.length}\n${GPU}${SOFT?'\n⚠ 그래픽 가속이 꺼져 있어 느립니다. Chrome 설정 > 시스템 > "가능한 경우 그래픽 가속 사용"을 켜고 다시 시작하세요.':''}\nF 전체 화면   M 소리 ${sound.on?'끄기':'켜기'}   Q 화질 바꾸기\nT 시간 넘기기   Space 시간 멈춤   W 날씨 넘기기   H 처음 시야\nG 필드 넘기기   V 미니어처 시점   S 위성 시점   A 비행기   B 철새   C 배   화살표·휠 시야 이동   R 조작판   I 이 창 닫기`;
+  if (frame%4===0) { showTime(); showAir(); showMass(); showMix(); syncRemote(now); } if (now-lastMove>2500) document.body.classList.add('idle');
+  if (!info.hidden&&frame%20===0) info.textContent=`${moodName}${mood.rain?` (${[...new Set(rainMix)].join(', ')})`:''} · ${((day*24+6)%24)|0}시 · ${(1000/avg).toFixed(0)} fps${gpu?` (그래픽 ${gpu.toFixed(1)}ms)`:''} · 화질 ${LEVELS.length-level}/${LEVELS.length} · ${canvas.width}×${canvas.height}${CONFIG.quality!==null?' 고정':''} · 터치 ${touches.size} · 구름 ${clouds.length}\n${GPU}${SOFT?'\n⚠ 그래픽 가속이 꺼져 있어 느립니다. Chrome 설정 > 시스템 > "가능한 경우 그래픽 가속 사용"을 켜고 다시 시작하세요.':''}\nF 전체 화면   M 소리 ${sound.on?'끄기':'켜기'}   Q 화질 바꾸기\nT 시간 넘기기   Space 시간 멈춤   W 날씨 넘기기   H 처음 시야\nG 필드 넘기기   V 미니어처 시점   S 위성 시점   A 비행기   B 철새   C 배   화살표·휠 시야 이동   R 조작판   I 이 창 닫기\n자연 녹음(freesound.org 등, 다듬어 씀): 파도 Luftrum, 비 alex36917, 천둥 Digifish music (CC BY) · 바람 felix.blume, 새 kvgarlic, 풀벌레 Lisa Redfern · 편집 Porrumentzio`;
 }
 // 운영자용 키보드 (관람객에게는 보이지 않음)
 const act={ full(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(()=>{}); },
-  sound(){ sound.on=!sound.on; if (sound.ctx) sound.out.gain.setTargetAtTime(sound.on?CONFIG.volume:0,sound.ctx.currentTime,.2); },
+  sound(){ sound.on=!sound.on; if (sound.ctx) sound.out.gain.setTargetAtTime(sound.level(),sound.ctx.currentTime,.2); },
   home(){ if (move) return; cam.idle=0; Object.assign(cam,{yaw:HOME.yaw,el:HOME.el,dist:HOME.dist,vy:0,ve:0,vd:0}); } };
 addEventListener('keydown', e => { if (e.ctrlKey||e.metaKey) return; if (/^(Space|Enter|Arrow.*)$/.test(e.code)&&e.target.closest?.('#remote')) return; const k=e.code;
   const mv={ArrowLeft:['vy',-.5],ArrowRight:['vy',.5],ArrowUp:['ve',.35],ArrowDown:['ve',-.35]}[k]; if (mv) { cam[mv[0]]=mv[1]; cam.idle=0; }
@@ -1494,11 +1480,14 @@ function startTimeBar() { const box=document.getElementById('time'), [b,i,o]=box
 function startAirBar() { const box=document.getElementById('air'), I=[...box.querySelectorAll('input')], O=[...box.querySelectorAll('output')]; box.hidden=false;
   I.forEach((i,n)=>{ slider(i); i.addEventListener('input',()=>{ n?setAir(null,+i.value):setAir(+i.value,null); sound.start(); }); i.addEventListener('keydown',e=>{ if (/^Arrow|Home|End|Page/.test(e.key)) e.stopPropagation(); }); });
   showAir=()=>[[clime.man?clime.gt:clime.t,'°'],[clime.man?clime.gh:clime.h,'%']].forEach(([v,u],n)=>{ const t=Math.round(v)+u; if (O[n].value!==t) { O[n].value=t; if (!clime.man||document.activeElement!==I[n]) I[n].value=v; I[n].setAttribute('aria-valuetext',t); } }); }
-let showAir=()=>{}, showMass=()=>{};
-function startMassBar() { const box=document.getElementById('mass'), I=[...box.querySelectorAll('input')], back=document.getElementById('natural'); box.hidden=false;
-  for (const i of I) { slider(i); i.addEventListener('input',()=>{ setMass({[i.dataset.mass]:i.value/100}); sound.start(); }); i.addEventListener('keydown',e=>{ if (/^Arrow|Home|End|Page/.test(e.key)) e.stopPropagation(); }); }
-  back.addEventListener('click',e=>{ clime.man=0; setMass({n:1,den:1,size:1,spd:1}); sound.start(); if (e.detail) back.blur(); });
-  showMass=()=>{ for (const i of I) { const v=Math.round(MASS[i.dataset.mass]*100), t=v+'%', o=i.nextElementSibling; if (o.value!==t) { o.value=t; if (+i.value!==v) i.value=v; i.setAttribute('aria-valuetext',t); } } back.disabled=!clime.man&&I.every(i=>MASS[i.dataset.mass]===1); }; }
+let showAir=()=>{}, showMass=()=>{}, showMix=()=>{};
+// 100%를 처음 값으로 하는 막대 묶음
+function percentBars(box,key,V,set) { const I=[...box.querySelectorAll('input')]; for (const i of I) { slider(i); i.addEventListener('input',()=>{ set({[i.dataset[key]]:i.value/100}); sound.start(); }); i.addEventListener('keydown',e=>{ if (/^Arrow|Home|End|Page/.test(e.key)) e.stopPropagation(); }); }
+  return ()=>{ let same=true; for (const i of I) { const v=Math.round(V[i.dataset[key]]*100), t=v+'%', o=i.nextElementSibling; same=same&&v===100; if (o.value!==t) { o.value=t; if (+i.value!==v) i.value=v; i.setAttribute('aria-valuetext',t); } } return same; }; }
+function startMixer() { const box=document.getElementById('mixer'), back=document.getElementById('remix'), show=percentBars(box,'mix',sound.mix,o=>sound.setMix(o)); box.querySelector('[data-mix=touch]').addEventListener('change',()=>sound.touch(.5,.5));
+  back.addEventListener('click',e=>{ sound.setMix({all:1,sea:1,rain:1,life:1,touch:1}); if (e.detail) back.blur(); }); showMix=()=>{ back.disabled=show(); }; }
+function startMassBar() { const box=document.getElementById('mass'), back=document.getElementById('natural'), show=percentBars(box,'mass',MASS,o=>setMass(o)); box.hidden=false;
+  back.addEventListener('click',e=>{ clime.man=0; setMass({n:1,den:1,size:1,spd:1}); sound.start(); if (e.detail) back.blur(); }); showMass=()=>{ back.disabled=show()&&!clime.man; }; }
 // 리모컨: 화면 아래에서 접고 편다
 let foldRemote=()=>{}, syncRemote=()=>{};
 function startRemote() { const $=id=>document.getElementById(id), box=$('remote'), fold=$('fold'), panel=$('panel'), out=fold.querySelector('output'), clock=document.querySelector('#time output'); let open=false, used=0, was='';
@@ -1515,15 +1504,15 @@ function startRemote() { const $=id=>document.getElementById(id), box=$('remote'
   syncRemote=now=>{ if (open&&CONFIG.remoteFold!==null&&now-used>CONFIG.remoteFold*1000) foldRemote(false);
     const t=clock.value||'', far=view==='sat'||satK>.02, slim=ROOT.classList.contains('upright')&&!$('turn').hidden, key=[open,slim,t,moodName,gnd,view,far,!!jet,!!flock,highs.filter(h=>h.a>=1).length>1,!!link,dark>.25,Math.max(ov,gloom*.8)>.4,ships.length,sound.on,info.hidden,!!document.fullscreenElement].join(); if (key===was) return; was=key;
     out.value=open||slim?'':t; for (const b of moods) b.setAttribute('aria-pressed',b.dataset.mood===moodName); for (const b of lands) { b.setAttribute('aria-pressed',b.dataset.field===FIELDS[gnd]); b.disabled=far; } for (const [b,v] of [['normal','normal'],['view','mini'],['sat','sat']]) $(b).setAttribute('aria-pressed',view===v);
-    $('jet').disabled=far||!!jet; $('birds').disabled=far||!!flock; { const cv=Math.max(ov,gloom*.8)>.4; $('high').disabled=far||cv||highs.filter(h=>h.a>=1).length>1; $('link').disabled=far||cv||!!link||dark<=.25; } $('ship').disabled=far||gnd>0||ships.length>1; $('sound').setAttribute('aria-pressed',sound.on); $('stat').setAttribute('aria-pressed',!info.hidden); $('full').setAttribute('aria-pressed',!!document.fullscreenElement); };
+    $('jet').disabled=far||!!jet; $('birds').disabled=far||!!flock; { const cv=Math.max(ov,gloom*.8)>.4; $('high').disabled=far||cv||highs.filter(h=>h.a>=1).length>1; $('link').disabled=far||cv||!!link||dark<=.25; } $('ship').disabled=far||gnd>0||ships.length>1; $('sound').setAttribute('aria-pressed',sound.on); $('sound').lastChild.textContent=sound.on?'소리 켜짐':'소리 꺼짐'; $('stat').setAttribute('aria-pressed',!info.hidden); $('full').setAttribute('aria-pressed',!!document.fullscreenElement); };
   if (CONFIG.remoteOpen) foldRemote(true); }
 
 // 온종일 켜 두기 위한 안전장치
 const awake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
 awake(); document.addEventListener('visibilitychange',()=>{ if (!document.hidden) awake(); });
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(()=>location.reload(),1500); });
-load().then(()=>{ try { setMass(JSON.parse(localStorage.getItem('just-cloud'))||{},false); } catch {} CONFIG.cloudSize=SIZE0*MASS.size; stepCamera(.01); addEventListener('resize',resize); resize(); seed(); sound.start(); document.getElementById('load').remove(); canvas.classList.add('on'); if (CONFIG.timeBar) startTimeBar(); if (CONFIG.airBar) startAirBar(); if (CONFIG.cloudBar) startMassBar(); else document.getElementById('natural').parentNode.style.display='none'; if (CONFIG.remote) startRemote(); if (SOFT) info.hidden=false; requestAnimationFrame(t=>{ last=t; loop(t+.1); }); window.ready=true; }).catch(e=>fail('작품을 불러오지 못했습니다.\n'+e.message));
-const sky_=sky; window.sky={setMass,MASS,setField,air:clime,setAir,get film(){return film},set film(v){film=v},get field(){return gnd},hill,get trees(){return trees},endField(){gK=1},highs,sendHigh,sendLink,wakes,get link(){return link},dists,fillDist(){refreshDist(sky_(),1)},storm,get satK(){return satK},step,draw,cam,clouds,setDay(d){day=d;gridAll=1},setDays(d){days=d},setMood,setView,pickHour,setPaused,get relight(){return relight},get view(){return view},sendJet,sendFlock,sendShip,ships,strike,flash,get jet(){return jet},get flock(){return flock},get ov(){return ov},setLevel(l){CONFIG.quality=l;setLevel(l)},get s(){return {T,day,moodName,n:clouds.length,maxW:Math.max(0,...clouds.map(c=>c.w)),maxE:Math.max(0,...clouds.map(c=>c.e)),gloom,rainAll,hailAll,wet,rainbow,touches:touches.size,modes:[...touches.values()].map(t=>t.mode).join(),yaw:cam.yaw,dist:cam.dist,P:P.length,bolts:bolts.length,level,avg,nan:clouds.some(c=>c.p[0]!==c.p[0])}}};
+load().then(()=>{ try { setMass(JSON.parse(localStorage.getItem('just-cloud'))||{},false); } catch {} try { sound.setMix(JSON.parse(localStorage.getItem('just-cloud-sound'))||{},false); } catch {} CONFIG.cloudSize=SIZE0*MASS.size; stepCamera(.01); addEventListener('resize',resize); resize(); seed(); sound.start(); document.getElementById('load').remove(); canvas.classList.add('on'); if (CONFIG.timeBar) startTimeBar(); if (CONFIG.airBar) startAirBar(); if (CONFIG.cloudBar) startMassBar(); else document.getElementById('natural').parentNode.style.display='none'; startMixer(); if (CONFIG.remote) startRemote(); if (SOFT) info.hidden=false; requestAnimationFrame(t=>{ last=t; loop(t+.1); }); window.ready=true; }).catch(e=>fail('작품을 불러오지 못했습니다.\n'+e.message));
+const sky_=sky; window.sky={sound,setMass,MASS,setField,air:clime,setAir,get film(){return film},set film(v){film=v},get field(){return gnd},hill,get trees(){return trees},endField(){gK=1},highs,sendHigh,sendLink,wakes,get link(){return link},dists,fillDist(){refreshDist(sky_(),1)},storm,get satK(){return satK},step,draw,cam,clouds,setDay(d){day=d;gridAll=1},setDays(d){days=d},setMood,setView,pickHour,setPaused,get relight(){return relight},get view(){return view},sendJet,sendFlock,sendShip,ships,strike,flash,get jet(){return jet},get flock(){return flock},get ov(){return ov},setLevel(l){CONFIG.quality=l;setLevel(l)},get s(){return {T,day,moodName,n:clouds.length,maxW:Math.max(0,...clouds.map(c=>c.w)),maxE:Math.max(0,...clouds.map(c=>c.e)),gloom,rainAll,hailAll,wet,rainbow,touches:touches.size,modes:[...touches.values()].map(t=>t.mode).join(),yaw:cam.yaw,dist:cam.dist,P:P.length,bolts:bolts.length,level,avg,nan:clouds.some(c=>c.p[0]!==c.p[0])}}};
 }
 </script>
 </body>
