@@ -148,6 +148,7 @@ const CONFIG = {
   flyers: [18, 42],       // 비행기나 여름 철새 떼가 지나가는 간격 (초). null이면 나타나지 않는다
   highFlyers: [40, 95],   // 아주 높은 하늘을 가로지르는 비행기가 새로 나타나는 간격 (초). null이면 나타나지 않는다
   starlink: [120, 240],   // 밤하늘에 스타링크 위성 열차가 다시 지나가기까지의 간격 (초). 날이 저물면 곧 한 번 지나간다. null이면 나타나지 않는다
+  animals: true,          // 초원을 거니는 야생동물. false면 나타나지 않는다
   field: '바다',          // 처음 필드. '초원', '소금사막'으로 시작할 수도 있다. 리모컨에서 바꾼다
   ships: [150, 300],      // 화물선, 크루즈, 요트가 새로 나타나는 간격 (초). null이면 나타나지 않는다
   distant: true,          // 수평선까지 이어지는 먼 구름
@@ -345,7 +346,7 @@ function path(a,b,w,out,depth,t0,t1) {   // t0~t1: 이 가지가 뻗어 나가�
       const u=lerp(t0,t1,f); later.push([pts[i],e,w*(depth?.5:rnd(.22,.42)),out,depth+1,u,Math.min(1.05,u+L/len*(t1-t0)*1.3)]); } }
   later.sort((a,b)=>b[2]-a[2]).forEach(q=>path(...q));
 }
-function strike(a,b) { lastBolt=T; const low=Math.abs(b[1]-SEA)<.01, segs=[]; if (low) b[1]=groundY(b[0],b[2]); path(a,b,1,segs,0,0,1); bolts.push({segs,t:0,sea:low&&gnd!==1}); flash.p=a; flash.t=0; if (low&&gnd!==1) ripple(b[0],b[2],.8); for (const c of clouds) if (Math.hypot(...center(c).map((v,i)=>v-a[i]))<c.rx*1.3) c.e*=.3; sound.thunder(clamp(project(a)[0]/ASP,0,1),rnd(.25,1.1)); }
+function strike(a,b) { lastBolt=T; const low=Math.abs(b[1]-SEA)<.01, segs=[]; if (low) { b[1]=groundY(b[0],b[2]); if (gnd===1) scare(b[0],b[2],7,5); } path(a,b,1,segs,0,0,1); bolts.push({segs,t:0,sea:low&&gnd!==1}); flash.p=a; flash.t=0; if (low&&gnd!==1) ripple(b[0],b[2],.8); for (const c of clouds) if (Math.hypot(...center(c).map((v,i)=>v-a[i]))<c.rx*1.3) c.e*=.3; sound.thunder(clamp(project(a)[0]/ASP,0,1),rnd(.25,1.1)); }
 const LEAD=.20, env = t => t<LEAD ? .10*smooth(0,LEAD,t) : t<LEAD+.05 ? lerp(.10,1,(t-LEAD)/.05) : t<1.8 ? Math.exp(-(t-LEAD-.05)*3.8) : 0;   // 줄기가 내려오는 동안 은은하다가 한 번 밝고, 깜빡임 없이 스러진다
 const core = c => { const m=center(c); return [m[0]+rnd(-.4,.4)*c.rx,m[1]-c.ry*rnd(.1,.5),m[2]+rnd(-.3,.3)*c.rz]; };
 function stepBolts(dt) {
@@ -411,12 +412,70 @@ function drawTrees(C,KD,s,fl,cA,cB,sz) { const w=gW(1); if (w<.01||!trees) retur
   for (const t of trees) { const v=[t.x-cam.p[0],t.y+t.s*.5-cam.p[1],t.z-cam.p[2]], z=dot(v,cam.f), R=t.s*1.2+.2; if (z<.6||Math.abs(dot(v,cam.r))-R*e>z*TF*ASP||Math.abs(dot(v,cam.u))-R*1.2>z*TF) continue;
     let yv=-9; for (let i=2;i<12;i++) { const q=i/12.6, h=SEA+hill(cam.p[0]+v[0]*q,cam.p[2]+v[2]*q); yv=Math.max(yv,cam.p[1]+(h-cam.p[1])/q); } if (yv>t.y+t.s) continue;   // 앞 언덕에 가려진 높이
     const m=treeB[z<13?0:1]; if (m.c>=1500) continue; m.d.set([t.x,t.y,t.z,t.s,t.yaw,t.w,t.c,yv],m.c++*8); const p=project([t.x,t.y+t.s*.4,t.z]), r=t.s*p[3]*2.6+.01; x0=Math.min(x0,p[0]-r); x1=Math.max(x1,p[0]+r); y0=Math.min(y0,p[1]-r); y1=Math.max(y1,p[1]+t.s*p[3]+.01); }
-  if (!(treeB[0].c+treeB[1].c)) return; const H3=canvas.height, b=[Math.max(0,x0*H3|0),Math.max(0,y0*H3|0),Math.min(canvas.width,Math.ceil(x1*H3)),Math.min(H3,Math.ceil(y1*H3))]; if (b[2]<=b[0]||b[3]<=b[1]) return;
+  const herd=wildCull((x,y,rx,dn,up)=>{ x0=Math.min(x0,x-rx); x1=Math.max(x1,x+rx); y0=Math.min(y0,y-dn); y1=Math.max(y1,y+up); });
+  if (!(treeB[0].c+treeB[1].c+herd)) return; const H3=canvas.height, b=[Math.max(0,x0*H3|0),Math.max(0,y0*H3|0),Math.min(canvas.width,Math.ceil(x1*H3)),Math.min(H3,Math.ceil(y1*H3))]; if (b[2]<=b[0]||b[3]<=b[1]) return;
   const R=airTarget(); gl.enable(gl.SCISSOR_TEST); gl.scissor(b[0],b[1],b[2]-b[0],b[3]-b[1]); gl.bindFramebuffer(gl.FRAMEBUFFER,R.m); gl.viewport(0,0,R.w,R.h); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   use(G.tree,{...KD,uWv:.75+wind*1.5+gloom*.7+wild()*.45,uW1:w,uPxA:2*TF/H3,uFl:[...flash.p,fl],uSz:sz},cA,cB,['uTau',tauT,V3],['uN',noise,V3]);
   for (const m of treeB) if (m.c) { gl.bindBuffer(gl.ARRAY_BUFFER,m.ib); gl.bufferSubData(gl.ARRAY_BUFFER,0,m.d.subarray(0,m.c*8)); }
   for (const sh of [1,0]) { if (sh&&s.l[1]<.1) continue; gl.uniform1f(G.tree.u.uSh.l,sh); for (const m of treeB) if (m.c) { gl.bindVertexArray(m.v); gl.drawElementsInstanced(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0,m.c); } }
+  if (herd) drawWild(KD,s,fl,cA,cB,sz,w);
   gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(vao0); gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.m); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R.f); gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.COLOR_BUFFER_BIT,gl.NEAREST); gl.enable(gl.BLEND); use(G.copy,{},['uS',R.t[0]]); full(scene); gl.disable(gl.SCISSOR_TEST); }
+/* ───────────── 초원의 야생동물 ─────────────
+   무리마다 갈 곳을 정해 옮겨 다니고, 저마다 풀을 뜯거나 고개를 든다. 나무와 가파른 비탈, 서로를 비켜 걷는다. 밤에는 눕고, 가까이 벼락이 치거나 손이 닿으면 달아난다 */
+const WS=.132;   // 1m가 화면 속 땅에서 차지하는 길이
+const WILD={ // L 다리, sw 보폭 각도, v 걷기, r 달리기(m/s), h 키, F H 어깨와 엉덩이(x,z,무릎z), kx 무릎x, sp 고개숙임 머리되돌림 무릎접기, li 누울 때 내려앉음과 무릎
+  zebra:{L:.95,sw:.40,v:1.15,r:6.5,h:1.9,kx:[.42,-.60],sp:[1.72,.95,1],li:[.62,2.5],pat:1,gap:1.95}, antelope:{L:.70,sw:.42,v:.95,r:7,h:1.7,kx:[.30,-.42],sp:[1.70,.95,1],li:[.50,2.5],pat:0,gap:1.55},
+  giraffe:{L:2.3,sw:.30,v:1.35,r:5,h:4.9,kx:[.54,-.76],sp:[.34,.2,.8],li:[0,0],pat:2,gap:3.4}, elephant:{L:1.85,sw:.27,v:1.05,r:3,h:3.3,kx:[.80,-.98],sp:[0,0,.62],li:[0,0],pat:3,gap:3.3},
+  lion:{L:.80,sw:.40,v:.85,r:5,h:1.4,kx:[.44,-.62],sp:[.42,0,.9],li:[.57,0],pat:0,gap:1.7}, lioness:{L:.80,sw:.40,v:.9,r:5,h:1.3,kx:[.44,-.62],sp:[.42,0,.9],li:[.57,0],pat:0,gap:1.7} };
+const HERDS=[['zebra',10,2],['antelope',13,2],['giraffe',4,1],['elephant',5,2],['lion',5,2],['antelope',9,1]]; let herds=null, wildB=null, treeAt=null, wildAsk=false;
+function wildMesh(d) { const v=gl.createVertexArray(), raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), ix=raw(d.i); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,raw(d.v),gl.STATIC_DRAW);
+  [[gl.SHORT,false,0],[gl.UNSIGNED_BYTE,false,8],[gl.BYTE,true,12],[gl.UNSIGNED_BYTE,true,16]].forEach(([t,n,o],i)=>{ gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i,4,t,n,20,o); }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
+  const ib=gl.createBuffer(), a=new Float32Array(32*16); gl.bindBuffer(gl.ARRAY_BUFFER,ib); gl.bufferData(gl.ARRAY_BUFFER,a.byteLength,gl.DYNAMIC_DRAW); for (let i=0;i<4;i++) { gl.enableVertexAttribArray(4+i); gl.vertexAttribPointer(4+i,4,gl.FLOAT,false,64,i*16); gl.vertexAttribDivisor(4+i,1); } gl.bindVertexArray(vao0); return {v,ib,d:a,n:ix.length/2,c:0}; }
+function wildReady() { if (wildB) return true; if (!CONFIG.animals) return false; if (!window.ANIMALS) { if (!wildAsk) { wildAsk=true; const s=document.createElement('script'); s.src='animals.js?v=21b0613bcd'; document.head.append(s); } return false; }
+  wildB={}; for (const k in ANIMALS) { const m=ANIMALS[k]; wildB[k]={F:m.F,H:m.H,N:m.N,K:m.K,T:m.T,l:m.l.map(wildMesh)}; } window.ANIMALS=null; return true; }
+const treeCell=(x,z)=>Math.floor(x)*4096+Math.floor(z);
+function treesBy(x,z,f) { if (!treeAt) { treeAt=new Map(); for (const t of trees) { const k=treeCell(t.x,t.z); treeAt.has(k)?treeAt.get(k).push(t):treeAt.set(k,[t]); } } for (let i=-1;i<2;i++) for (let j=-1;j<2;j++) for (const t of treeAt.get(treeCell(x+i,z+j))||[]) f(t); }
+const openAt=(x,z,r=.5)=>{ if (Math.hypot(hill(x,z,1),hill(x,z,2))>.42) return false; let n=0; treesBy(x,z,t=>{ if (Math.hypot(t.x-x,t.z-z)<r) n++; }); return !n; };
+function hitGround(x,y,far=90) { const d=norm(unproject(x,y,1).map((v,i)=>v-cam.p[i])); if (d[1]>.12) return null; let a=0; for (let t=.5;t<far;t+=.12+t*.02) { const q=cam.p.map((v,i)=>v+d[i]*t); if (q[1]<SEA+hill(q[0],q[2])) { let b=t; for (let i=0;i<9;i++) { const m=(a+b)/2; cam.p[1]+d[1]*m<SEA+hill(cam.p[0]+d[0]*m,cam.p[2]+d[2]*m)?b=m:a=m; } return [cam.p[0]+d[0]*b,cam.p[2]+d[2]*b,b]; } a=t; } return null; }
+const wildSees=(x,z,m=0)=>{ const p=project([x,SEA+hill(x,z),z]); return p[2]>.6&&p[0]>-m&&p[0]<ASP+m&&p[1]>-m-.05&&p[1]<1+m; };
+// 지금 보이는 풀밭에서 한적한 자리를 고른다
+function meadowSpot(h,from) { const far=view==='mini'?46:view==='sat'?0:h.k===HERDS[5]?26:17; let best=null, bs=-9; for (let i=0;i<46;i++) { const g=far&&hitGround(rnd(.06,.94)*ASP,rnd(view==='mini'?.08:.075,view==='mini'?.95:.30),far); if (!g||g[2]<4.5||!openAt(g[0],g[1])) continue; let sc=rnd(.6); { const q=project([g[0],SEA+hill(g[0],g[1])+.2,g[1]]); if (clouds.some(c=>c.fade<.5&&c.z<q[2]&&inside(c,q[0],q[1],.95)<1)) sc-=1.1; }   // 구름 뒤에 숨지 않게
+   
+    for (const o of herds||[]) if (o!==h&&o.p) { const d=Math.hypot(o.to[0]-g[0],o.to[1]-g[1]), need=o.lion||h.lion?4.2:2.6; if (d<need) sc-=(need-d)*1.3; }
+    if (from) { const l=Math.hypot(g[0]-from[0],g[1]-from[1]); if (l<1.2) sc-=.6; if (l>9) sc-=.4; let wood=0; for (let q=.1;q<1;q+=.1) wood+=hill(lerp(from[0],g[0],q),lerp(from[1],g[1],q),3)>.5?1:0; sc-=wood*.45; } sc-=clamp((g[2]-(h.k===HERDS[5]?15:7))/9,-.2,.6); if (sc>bs) { bs=sc; best=g; } } return best&&[best[0],best[1]]; }
+function slots(h) { const R=[]; h.m.forEach((m,i)=>{ const gap=WILD[m.k].gap*WS*m.s/.92; let q; for (let t=0;t<60;t++) { const a=rnd(6.2832), r=Math.sqrt(rnd())*gap*(1.0+.62*Math.sqrt(h.m.length))*(1+t*.02); q=[Math.cos(a)*r*1.35,Math.sin(a)*r]; if (R.every(o=>Math.hypot(o[0]-q[0],o[1]-q[1])>gap*.92)) break; } R.push(q); m.o=q; m.off=rnd(4); }); }
+function gather() { herds=[]; for (const k of HERDS) { const h={k,lion:k[0]==='lion',m:[],t:rnd(6,40),go:false,fear:0,to:[0,0]}, c=meadowSpot(h); if (!c) continue; h.p=[...c]; h.to=[...c]; for (let i=0;i<k[1];i++) { const cub=i>=k[1]-k[2], K=k[0]==='lion'&&i?'lioness':k[0]; h.m.push({k:K,s:(cub?rnd(.48,.60):rnd(.90,1.06))*(k[0]==='elephant'&&i===0?1.08:1),cub,id:rnd(),yaw:rnd(6.2832),ph:rnd(),sp:0,amp:0,run:0,neck:0,want:0,turn:0,tt:0,lie:0,eat:0,t:rnd(9)}); }
+    slots(h); for (const m of h.m) { m.x=c[0]+m.o[0]; m.z=c[1]+m.o[1]; m.go=false; } herds.push(h); } if (!herds.length) herds=null; }
+function scare(x,z,r,t) { if (!herds) return; for (const h of herds) { const d=Math.min(...h.m.map(m=>Math.hypot(m.x-x,m.z-z))); if (d>r) continue; if (h.lion) { for (const m of h.m) { m.want=-.1; m.t=rnd(4,9); m.up=6; } continue; } let a=Math.atan2(h.p[1]-z,h.p[0]-x), to=null; for (let i=0;i<14&&!to;i++) { const b=a+(i%2?1:-1)*i*.16, q=[h.p[0]+Math.cos(b)*3.2,h.p[1]+Math.sin(b)*3.2]; if (openAt(...q,.35)) to=q; } if (!to) continue; h.to=to; h.go=true; h.fear=t; h.t=60; for (const m of h.m) m.off=rnd(.5); } }
+function spook(x,y) { if (!herds||gW(1)<.5) return; const g=hitGround(x,y); if (g) scare(g[0],g[1],.35+g[2]*.055,3.2); }   // 동물 곁에 손이 닿으면
+function stepWild(dt) { if (gnd!==1||gW(1)<.02||!trees||!CONFIG.animals||!wildReady()) return; if (!herds) { if (view==='sat') return; gather(); if (!herds) return; } if (view==='sat') return;
+  const sleep=smooth(.35,.75,dark), rough=Math.max(rainAll,wild()*.8), all=[]; for (const h of herds) all.push(...h.m);
+  for (const h of herds) { h.fear=Math.max(0,h.fear-dt); const v=Math.min(...h.m.map(m=>WILD[m.k].v))*WS;
+    if (!h.go&&(h.t-=dt)<0) { const calm=h.lion?1-sleep:sleep; if (Math.random()<calm*.8||rough>.55) h.t=rnd(20,45); else { const q=meadowSpot(h,h.p); if (q) { h.to=q; h.go=true; const l=Math.hypot(q[0]-h.p[0],q[1]-h.p[1]);
+        if (l>16&&!h.m.some(m=>wildSees(m.x,m.z,.12))) { const r=norm([cam.r[0],0,cam.r[2]]); for (let i=0;i<10;i++) { const e=(i%2?1:-1)*(3+i*.6), p=[q[0]+r[0]*e,q[1]+r[2]*e]; if (wildSees(p[0],p[1],.1)||!openAt(...p,.3)) continue; h.p=p; for (const m of h.m) { m.x=p[0]+m.o[0]; m.z=p[1]+m.o[1]; } break; } }   // 시야를 멀리 돌렸으면 화면 밖 가까운 곳에서 걸어 들어온다
+        slots(h); } else h.t=12; } }
+    if (h.go) { const dx=h.to[0]-h.p[0], dz=h.to[1]-h.p[1], l=Math.hypot(dx,dz), back=Math.max(...h.m.map(m=>Math.hypot(m.x-h.p[0]-m.o[0],m.z-h.p[1]-m.o[1]))), s=(h.fear>0?WILD[h.k[0]].r*WS*.8:v*.92)*(back>1.4?.35:1); if (l<.06) { h.go=false; h.t=h.lion?rnd(40,90):rnd(22,60); } else { h.p[0]+=dx/l*Math.min(l,s*dt); h.p[1]+=dz/l*Math.min(l,s*dt); } }
+    for (const m of h.m) { const w=WILD[m.k], S=m.s*WS, tx=h.p[0]+m.o[0], tz=h.p[1]+m.o[1]; let dx=tx-m.x, dz=tz-m.z; const d=Math.hypot(dx,dz), flee=h.fear>0; m.up=Math.max(0,(m.up||0)-dt);
+      if (m.off>0&&h.go) m.off-=dt; if (!m.go&&d>(h.go?.10:.16)*(1+w.gap*.2)&&(m.off<=0||d>.7)) m.go=true; if (m.go&&d<.035+S*.12) { m.go=false; m.off=rnd(2.5); }
+      const lay=w.li[0]&&!h.go&&!m.go&&rough<.35&&!(m.up>0)&&m.id<(h.lion?.95*(1-sleep)+.1:sleep*.62)?1:0; m.lie+=clamp(lay-m.lie,-dt*.55,dt*.34); const up=m.lie<.08;
+      let sp=0; if (m.go&&up) { dx/=d; dz/=d; const R=.16+S*1.5; let ax=0, az=0; treesBy(m.x,m.z,t=>{ const x=m.x-t.x, z=m.z-t.z, r=t.s*.30+S*.9, l=Math.hypot(x,z); if (l<r+.18) { const f=clamp((r+.18-l)/.18,0,1.6), c=x*-dz+z*dx; ax+=x/l*f*.9-dz*Math.sign(c||1)*f*.9; az+=z/l*f*.9+dx*Math.sign(c||1)*f*.9; } });
+          for (const o of all) if (o!==m) { const x=m.x-o.x, z=m.z-o.z, l=Math.hypot(x,z)+1e-5, r=(S*w.h*.42+o.s*WS*WILD[o.k].h*.42)*.95; if (l<r) { const f=(r-l)/r; ax+=x/l*f*1.3; az+=z/l*f*1.3; } }
+          const vx=dx+ax, vz=dz+az, want=Math.atan2(vz,vx); let e=want-m.yaw; e-=Math.round(e/6.2832)*6.2832; const tr=(flee?3.4:1.25)/Math.sqrt(Math.max(w.L,.8)); m.yaw+=clamp(e*2.2,-tr,tr)*dt; const top=flee?w.r:lerp(w.v,w.v*2.1,smooth(.35,1.3,d)); sp=top*WS*Math.sqrt(m.s)*clamp(1.25-Math.abs(e)*.75,.12,1)*(flee?1:smooth(0,.16,d)*.65+.35); }
+      m.sp+=clamp(sp-m.sp,-dt*w.v*WS*2.2,dt*w.v*WS*(flee?6:1.3)); if (m.sp<.0004) m.sp=0; m.x+=Math.cos(m.yaw)*m.sp*dt; m.z+=Math.sin(m.yaw)*m.sp*dt; const ms=m.sp/S, run=smooth(w.v*1.5,w.v*3.4,ms); m.run+=(run-m.run)*Math.min(1,dt*3);
+      const am=smooth(0,w.v*.55,ms); m.amp+=(am-m.amp)*Math.min(1,dt*5); m.ph=(m.ph+ms*dt*lerp(.64,.40,m.run)/(2*w.sw*lerp(1,1.55,m.run)*w.L*Math.max(.55,m.amp)))%1;   // 발이 미끄러지지 않게 걸음 수를 빠르기에 맞춘다
+      // 고개: 풀을 뜯다가 이따금 들어 둘러본다
+      if ((m.t-=dt)<0) { const look=m.want>.4||Math.random()<.25; m.want=look?rnd(-.10,.06):h.lion?rnd(-.05,.5):rnd(.92,1.02); m.t=look?rnd(3,8):rnd(9,24); m.tt=look?rnd(-.6,.6):rnd(-.18,.18); if (!look&&!h.go&&!m.go&&!m.lie&&d<.3&&Math.random()<.5) { const a=m.yaw+rnd(-.8,.8), r=rnd(.10,.24); if (openAt(m.x+Math.cos(a)*r,m.z+Math.sin(a)*r,.3)&&Math.hypot(m.o[0]+Math.cos(a)*r,m.o[1]+Math.sin(a)*r)<1.6) { m.o[0]+=Math.cos(a)*r; m.o[1]+=Math.sin(a)*r; } } }
+      let nk=m.want, tt=m.tt; if (m.sp>0) { nk=flee?-.12:d<.32&&!h.go?.86:lerp(.10,.0,m.run); tt=0; } else if (m.lie>.3) { nk=sleep>.5&&m.id*7%1<.5?.42:.06; } else if (rough>.45) nk=.30; if (m.up>0||flee) nk=Math.min(nk,-.05); if (m.k==='giraffe') nk=m.want>.4&&!m.sp?-.25+.5*Math.sin(T*.11+m.id*9):nk*.6; if (sleep>.6&&!m.lie&&!m.sp) nk=Math.max(nk,.30);
+      m.neck+=(nk-m.neck)*Math.min(1,dt*(flee?3:1.1)); m.turn+=(tt-m.turn)*Math.min(1,dt*1.2); m.eat+=((m.k==='elephant'&&m.want>.4&&!m.sp&&sleep<.6?1:0)-m.eat)*Math.min(1,dt*.8); } } }
+// 보이는 동물만 추려 담고, 화면에 차지하는 자리를 알려준다
+function wildCull(box) { if (!herds||!wildB) return 0; let n=0; for (const k in wildB) for (const m of wildB[k].l) m.c=0; const e=1/Math.cos(Math.atan(TF*ASP)), H=canvas.height;
+  for (const h of herds) for (const m of h.m) { const w=WILD[m.k], S=m.s*WS, y=SEA+hill(m.x,m.z), v=[m.x-cam.p[0],y+w.h*S*.5-cam.p[1],m.z-cam.p[2]], z=dot(v,cam.f), R=w.h*S*1.1; if (z<.5||z>70||Math.abs(dot(v,cam.r))-R*e>z*TF*ASP||Math.abs(dot(v,cam.u))-R*1.2>z*TF) continue;
+    let yv=-9; for (let i=2;i<20;i++) { const q=i/20.6, g=SEA+hill(cam.p[0]+v[0]*q,cam.p[2]+v[2]*q); yv=Math.max(yv,cam.p[1]+(g-cam.p[1])/q); } if (yv>y+w.h*S) continue; const p=project([m.x,y,m.z]), hp=w.h*S*p[3], L=wildB[m.k].l[hp*H>(level<5?30:64)?0:1]; if (L.c>=32) continue; n++;
+    L.d.set([m.x,y,m.z,S, m.yaw,yv,hill(m.x,m.z,1),hill(m.x,m.z,2), m.ph,m.amp,m.run,m.neck, m.lie,m.cub?m.id+2:m.id,m.turn,m.eat],L.c++*16); box(p[0],p[1],hp*2.6+.01,hp*1.25+.01,hp*1.6+.01); } return n; }
+function drawWild(KD,s,fl,cA,cB,sz,w) { const X={...KD,uW1:w,uPxA:2*TF/canvas.height,uFl:[...flash.p,fl],uSz:sz,uT:T%3600}; let first=true; gl.disable(gl.CULL_FACE);
+  for (const k in wildB) { const b=wildB[k], q=WILD[k]; if (!b.l.some(m=>m.c)) continue; use(G.wild,{...(first?X:{}),uFj:b.F,uHj:b.H,uNj:b.N,uKj:b.K,uTj:b.T,uKx:q.kx,uSp:q.sp,uLi:q.li,uSw:q.sw,uPat:q.pat,uKid:k==='antelope'?1.30:0},...(first?[cA,cB,['uTau',tauT,V3],['uN',noise,V3]]:[])); first=false;
+    const [a,z]=b.l, all=z.c+a.c, put=(m,n)=>{ gl.bindBuffer(gl.ARRAY_BUFFER,m.ib); gl.bufferSubData(gl.ARRAY_BUFFER,0,m.d.subarray(0,n*16)); }, go=(m,n,sh)=>{ if (!n) return; gl.uniform1f(G.wild.u.uSh.l,sh); gl.bindVertexArray(m.v); gl.drawElementsInstanced(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0,n); };
+    z.d.set(a.d.subarray(0,a.c*16),z.c*16); put(z,all); if (a.c) put(a,a.c); if (s.l[1]>=.05) go(z,all,1); go(z,z.c,0); go(a,a.c,0); } }   // 그림자는 모두 가벼운 모형으로
 /* 소금사막의 거울: 카메라를 수면 아래로 뒤집어 놓고 하늘과 구름을 한 번 더 그린다 */
 const RF={ok:0,at:-9}; const flipY=v=>[v[0],-v[1],v[2]], under=c=>({p:[c.p[0],c.p[1]-2*mirH(c.p[1]-SEA),c.p[2]],r:flipY(c.r),u:flipY(c.u),f:flipY(c.f),tf:c.tf});
 // 낮은 시점에서는 거울면을 눈높이에 가깝게 두어, 눈앞의 구름이 발밑에 그대로 뒤집혀 보이게 한다. 높이 오를수록 진짜 수면으로 내려간다
@@ -552,7 +611,7 @@ const pos = ev => { if (turned) return [ev.clientY/innerHeight*ASP,ev.clientX/in
 const rayUp = (x,y) => unproject(x,y,1)[1]-cam.p[1];
 const onSea = (x,y) => view!=='sat' && rayUp(x,y)<0 && rayUp(ASP/2,.85)>0 && !clouds.some(c=>c.fade<.3&&inside(c,x,y,.85)<1);   // 구름 없는 맨바다인가. 하늘이 거의 안 보이는 시점(미니어처, 내려다보기)에서는 어디서든 구름을 만들 수 있다
 function letGo(t) { if (t.s) { t.s.hold=0; t.s.life=26; t.s=null; } const c=t.c; if (!c) return; t.c=null; c.hold=Math.max(0,c.hold-1); c.goal=c.w; c.life=Math.max(c.life,rnd(30,45)); }
-function wake(t) { if (view==='sat') return; const {x,y}=t, hot=clouds.filter(c=>c.e>.2&&inside(c,x,y)<1.1).sort((a,b)=>a.z-b.z)[0]; if (hot&&T-lastBolt>CONFIG.boltGap) { const a=unproject(x,y,hot.z); strike(a,[a[0]+rnd(-.8,.8),SEA,a[2]+rnd(-.8,.8)]); } }   // 먹구름을 건드리면 번개가 깨어난다
+function wake(t) { if (view==='sat') return; if (t.sea) spook(t.x,t.y); const {x,y}=t, hot=clouds.filter(c=>c.e>.2&&inside(c,x,y)<1.1).sort((a,b)=>a.z-b.z)[0]; if (hot&&T-lastBolt>CONFIG.boltGap) { const a=unproject(x,y,hot.z); strike(a,[a[0]+rnd(-.8,.8),SEA,a[2]+rnd(-.8,.8)]); } }   // 먹구름을 건드리면 번개가 깨어난다
 const release = id => { const t=touches.get(id); if (!t) return; if (t.mode==='wait') wake(t); letGo(t); touches.delete(id); };
 canvas.addEventListener('pointerdown', ev => { ev.preventDefault(); if (ev.button>0) return; try { canvas.setPointerCapture(ev.pointerId); } catch {}
   release(ev.pointerId); const [x,y]=pos(ev); touches.set(ev.pointerId,{x,y,px:x,py:y,x0:x,y0:y,vx:0,vy:0,t:0,seen:T,c:null,more:1,mode:'wait',sea:onSea(x,y)}); sound.start(); if (!onSea(x,y)) sound.touch(x/ASP,y); });
@@ -1005,6 +1064,37 @@ void main(){ float r=length(q);
   if(k==1){ float a=smoothstep(1.,.75,r)*al; float s=.62+.5*clamp(dot(q,vec2(-.4,.8))+.3,0.,1.); o=vec4(mix(uTint,vec3(1),.3)*s*a,a); }
   else if(k==3){ float a=al*exp(-r*r*4.)*smoothstep(1.,.6,r); o=vec4(uTint*a,0); }
   else { vec2 e=vec2(max(abs(q.x)*(ln+1.)-ln,0.),q.y); float d=length(e), px=fwidth(q.y), c=smoothstep(.055+px,.055-px*.5,d)*min(1.,.11/max(px*1.2,.001)), g=.55*exp(-d*d*70.)+.20*exp(-d*7.)*smoothstep(1.,.35,d); o=vec4((mix(vec3(.80,.84,1.),vec3(1),min(al,1.))*c*4.6+vec3(.42,.40,1.)*g*1.5)*al,0); } }`;
+// 초원의 동물: 관절은 꼭짓점 단계에서 움직인다
+const VS_WILD=HEAD+CAM+`layout(location=0) in vec4 a; layout(location=1) in vec4 g; layout(location=2) in vec4 b; layout(location=3) in vec4 co; layout(location=4) in vec4 i0; layout(location=5) in vec4 i1; layout(location=6) in vec4 i2; layout(location=7) in vec4 i3;
+uniform vec3 uL,uFj,uHj,uSp; uniform vec2 uKx,uNj,uKj,uTj,uLi; uniform float uSh,uT,uSw; out vec3 W,N,Q,C; out vec4 k; flat out vec4 iv;   // i0 자리+크기, i1 방향 가려진높이 땅기울기, i2 걸음 보폭 달림 고개, i3 눕기 씨앗 고개돌림 먹기
+void ry(inout vec3 p,inout vec3 n,vec2 v,float t){ float c=cos(t), s=sin(t); vec2 d=p.xz-v; p.xz=v+vec2(c*d.x-s*d.y,s*d.x+c*d.y); n.xz=vec2(c*n.x-s*n.z,s*n.x+c*n.z); }
+void main(){ vec3 p=a.xyz*(6./32000.), n=b.xyz; int P=int(g.x+.5); float w=g.y/255., hw=g.w/255., sd=i3.y, amp=i2.y, run=i2.z, lie=i3.x; Q=p; C=co.rgb*co.rgb;
+  if(P>=1&&P<=4){ bool fr=P<3; float of=P==3?0.:P==1?mix(.25,.5,run):P==4?.5:mix(.75,1.,run), h=fract(i2.x+of), d=mix(.64,.40,run), st, li=0.;
+    if(h<d) st=1.-2.*h/d; else { float u=(h-d)/(1.-d); st=-1.+2.*u*u*(3.-2.*u); li=sin(3.14159*u); }
+    vec3 J=fr?uFj:uHj; float A=uSw*mix(1.,1.55,run), kn=-li*amp*mix(.85,1.5,run)*(fr?1.:.72)*uSp.z-lie*uLi.y, kw=smoothstep(J.z*1.22,J.z*.80,Q.z); ry(p,n,vec2(fr?uKx.x:uKx.y,J.z),kn*kw*w); ry(p,n,J.xy,(st*amp*A+lie*mix(1.35,1.12,step(.1,uLi.y)))*w); }
+  else if(P==5){ float dn=i2.w, y=i3.z*w; ry(p,n,uKj,uSp.y*max(dn,0.)*hw); ry(p,n,uNj,-uSp.x*dn*w); float c=cos(y), s=sin(y); vec2 q=p.xy-vec2(uNj.x,0.); p.xy=vec2(uNj.x,0.)+vec2(c*q.x-s*q.y,s*q.x+c*q.y); n.xy=vec2(c*n.x-s*n.y,s*n.x+c*n.y); }
+  else if(P==6){ float e=.5+.5*sin(uT*.55+sd*40.); ry(p,n,uNj,w*(.10*sin(uT*.9+sd*20.)+amp*.10*sin(i2.x*6.2832))-i3.w*w*w*mix(.15,2.3,smoothstep(.35,.95,e))); }
+  else if(P==7){ float t=w*(.10+.30*sin(uT*1.9+sd*50.)*(.4+.6*step(.2,sin(uT*.37+sd*30.)))), s=sin(t), z=uTj.y-p.z; p.y+=s*z; p.z+=(1.-cos(t))*z; if(run>.01) ry(p,n,uTj,-run*.7*w); }
+  else if(P==8){ float sg=sign(p.y), t=w*(.30+.26*sin(uT*1.1+sd*60.)), c=cos(t), s=sin(t); vec2 q=vec2(p.x-1.40,p.y*sg-.50); p.xy=vec2(1.40+c*q.x+s*q.y,sg*(.50-s*q.x+c*q.y)); vec2 m=vec2(n.x,n.y*sg); n.xy=vec2(c*m.x+s*m.y,sg*(-s*m.x+c*m.y)); }
+  p.z-=lie*uLi.x; p.z+=amp*(.012+.05*run)*uFj.y*cos(i2.x*12.566+.6); if(run>.01) ry(p,n,vec2(0.,uFj.y),run*amp*.07*sin(i2.x*6.2832+1.));
+  float c=cos(i1.x), s=sin(i1.x); vec2 gr=i1.zw; vec3 F=normalize(vec3(c,(c*gr.x+s*gr.y)*.85,s)), L=normalize(cross(vec3(0,1,0),F)), U=cross(F,L); W=i0.xyz+i0.w*(F*p.x+L*p.y+U*p.z); N=normalize(F*n.x+L*n.y+U*n.z); k=vec4(a.w/500.,g.z/255.,W.y-i0.y-dot(W.xz-i0.xz,gr),sd); iv=vec4(i1.y,i0.w,w,g.x);
+  if(uSh>.5){ vec3 l=normalize(vec3(uL.x,max(uL.y,.24),uL.z)), q=normalize(vec3(-gr.x,1.,-gr.y)); W-=l*max(dot(W-i0.xyz,q),0.)/max(dot(l,q),.15); W.y+=.003; }
+  vec3 e=W-uC; gl_Position=vec4(dot(e,uR)/(TF*uAsp),dot(e,uU)/TF,dot(e,uF)-.2+uSh*.004,dot(e,uF)); }`;
+const FS_WILD=HEAD+CAM+SKY+GRID+`in vec3 W,N,Q,C; in vec4 k; flat in vec4 iv; out vec4 o; uniform float uSh,uW1,uPxA,uPat,uKid; uniform vec3 uL; uniform vec2 uSz; uniform vec4 uFl; uniform sampler2D uA,uB; uniform sampler3D uTau,uN;
+vec3 h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
+void main(){ if(W.y<iv.x-.012||k.w>1.5&&(uPat==3.?C.r>.5&&Q.x>1.9:uPat==0.&&uKid>0.&&Q.z>uKid&&C.r<.2)) discard; float dep=dot(W-uC,uF), px=dep*uPxA/iv.y; vec3 fN=textureLod(uN,Q*.9,max(log2(px*110.),0.)).rgb;   // px: 화면 한 점의 크기(m)
+  vec3 G=gridUV(W+uL*((G0.y+.10-W.y)/max(uL.y,.05))); float tau=(all(greaterThan(G,vec3(0)))&&all(lessThan(G,vec3(1))))?textureLod(uTau,vec3(G.xy,max(G.z,.012)),0.).r:0., cs=exp(-tau*5.), D=length(W-uC), hz=1.-exp(-max(D-9.-uFog,0.)*.0125);
+  vec2 u=gl_FragCoord.xy/uSz; float ca=texture(uA,u).a, cz=texture(uB,u).x, vi=mix(1.,1.-ca,smoothstep(-.15,.35,dep-cz))*uW1;
+  if(uSh>.5){ o=vec4(vec3(0),.60*cs*(1.-hz)*smoothstep(.06,.24,uL.y)*(1.-uGloom*.8)*mix(1.,.6,uNight)*vi); return; }
+  float gh=k.z/iv.y; if(gh<.10*smoothstep(.35,.62,textureLod(uN,W*4.1,0.).g)) discard;   // 발목은 풀에 묻힌다
+  vec3 al=C; if(uPat==1.){ float s=k.x+(fN.g-.5)*2.2, e=clamp(fwidth(k.x)*.6,.10,2.9); float b=smoothstep(-e,e,sin(s)+.10); b=mix(b,.50,smoothstep(1.7,2.9,e)); al=mix(vec3(.030,.024,.022),C,b); }
+  else if(uPat==2.){ vec3 q=Q*vec3(2.9,2.9,2.7)*mix(1.,1.5,smoothstep(2.6,4.2,Q.z))+(fN-.5)*.7, c0=floor(q), f=q-c0; float a=9.,b=9.; for(int z=-1;z<2;z++)for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){ vec3 e=vec3(x,y,z), r=e+h3(c0+e)*.82+.09-f; float d=dot(r,r); if(d<a){ b=a; a=d; } else b=min(b,d); } float d=sqrt(b)-sqrt(a), aa=clamp(px*3.4,.03,.5), l=1.-smoothstep(.085-aa,.085+aa,d); al=mix(C*mix(.72,1.35,fN.r),vec3(.66,.50,.30),l*clamp(k.x,0.,1.)); }
+  else if(uPat==3.){ float r=textureLod(uN,Q*vec3(1.3,1.3,3.4),max(log2(px*220.),0.)).g; al*=mix(.70,1.28,r)*mix(vec3(1.),vec3(1.14,.98,.84),smoothstep(1.6,.3,Q.z)*.7); }
+  al*=mix(.80,1.20,textureLod(uN,Q*vec3(2.2,2.2,5.),max(log2(px*640.),0.)).r)*mix(.90,1.10,fract(k.w)); vec3 v=normalize(uC-W), n=normalize(N+(fN-.5)*(uPat==3.?.55:.22)*smoothstep(.10,.02,px)); if(dot(n,v)<-.2) n=-n;
+  vec3 sun=uSun*uPow*cs, am=uMid*.52+uHor*.26+uTop*.22; am=mix(am,vec3(dot(am,vec3(.3,.5,.2))),.4); am*=1.+uNight*1.3; float ao=mix(.30,1.,k.y)*mix(.55,1.,smoothstep(0.,1.1,gh)), nl=max(dot(n,uL)*.88+.12,0.), fr=pow(1.-max(dot(n,v),0.),3.);
+  vec3 c=al*(sun*nl*.62*mix(.75,1.,ao)+am*ao*(.62+.42*n.y)+(sun*max(uL.y,0.)*.10+am*.18)*vec3(.55,.70,.22)*max(-n.y+.25,0.)*ao); c+=(al*.6+.02)*sun*fr*pow(max(dot(-v,uL)*.6+.4,0.),2.)*.55*ao;   // 털끝에 맺히는 역광
+  c=mix(c,mix(vec3(dot(c,vec3(.3,.55,.15))),c,.72)*vec3(.94,1.,1.06),uGloom*.8); c=mix(c,vec3(dot(c,vec3(.3,.55,.15)))*vec3(.62,.86,1.32),uNight*.55)+vec3(.010,.016,.030)*uNight*(.25+fr*1.6+max(n.y,0.)*.35)*ao; if(uFl.w>.002){ vec2 e=W.xz-uFl.xz; c+=al*vec3(.62,.72,1.)*uFl.w*(3.*exp(-dot(e,e)*.1)+.2); }
+  o=vec4(mix(c,skyCol(normalize(vec3(-v.x,.012,-v.z))),hz)*vi,vi); }`;
 const VS_FLY=HEAD+CAM+`layout(location=0) in vec3 a; layout(location=1) in float pt; layout(location=2) in vec3 an; layout(location=3) in float ao; uniform vec3 uPo,uFw,uUp,uLf; uniform float uSc,uBird; uniform vec4 uFlap; out vec3 q,N,W; out float A; flat out float P; out float dep;
 void main(){ vec3 p=a/32000., n=an; q=p; A=ao; P=pt;
   if(uBird>.5&&pt>.5&&pt<1.5){ float sd=sign(p.y), s=abs(p.y), s0=.055, s1=.36, i=clamp(s-s0,0.,s1-s0), o=max(s-s1,0.), k=smoothstep(.24,.50,s), an1=uFlap.x*smoothstep(.0,.12,s), ag=mix(an1,uFlap.y,k), h=p.z-.030;   // 어깨와 손목 두 관절로 접히는 날개
@@ -1200,7 +1290,7 @@ async function makeWaves() {
 const tick = () => new Promise(r=>setTimeout(r));
 async function load() {
   // 셰이더와 노이즈
-  const src={noise:[VS,FS_NOISE],occ:[VS,FS_OCC],tau:[VS,FS_TAU],march:[VS,FS_MARCH],taa:[VS,FS_TAA],sky:[VS,FS_SKY],bg:[VS,FS_BG],meadow:[VS,FS_MEADOW],salt:[VS,FS_SALT],blade:[VS_BLADE,FS_BLADE],crust:[VS,FS_CRUST],tree:[VS_TREE,FS_TREE],star:[VS_STAR,FS_STAR],comp:[VS,FS_COMP],mix:[VS,FS_MIX],rain:[VS_RAIN,FS_RAIN],veil:[VS_VEIL,FS_VEIL],part:[VS_P,FS_P],fly:[VS_FLY,FS_FLY],ship:[VS_SHIP,FS_SHIP],dist:[VS,FS_DIST],dcl:[VS_DCL,FS_DCL],storm:[VS,FS_STORM],sat:[VS,FS_SAT],satr:[VS,FS_SATR],veilw:[VS,FS_VEILW],copy:[VS,FS_COPY],trail:[VS_TRAIL,FS_TRAIL],dot:[VS_DOT,FS_DOT],down:[VS,FS_DOWN],up:[VS,FS_UP],out:[VS,FS_OUT]};
+  const src={noise:[VS,FS_NOISE],occ:[VS,FS_OCC],tau:[VS,FS_TAU],march:[VS,FS_MARCH],taa:[VS,FS_TAA],sky:[VS,FS_SKY],bg:[VS,FS_BG],meadow:[VS,FS_MEADOW],salt:[VS,FS_SALT],blade:[VS_BLADE,FS_BLADE],crust:[VS,FS_CRUST],tree:[VS_TREE,FS_TREE],wild:[VS_WILD,FS_WILD],star:[VS_STAR,FS_STAR],comp:[VS,FS_COMP],mix:[VS,FS_MIX],rain:[VS_RAIN,FS_RAIN],veil:[VS_VEIL,FS_VEIL],part:[VS_P,FS_P],fly:[VS_FLY,FS_FLY],ship:[VS_SHIP,FS_SHIP],dist:[VS,FS_DIST],dcl:[VS_DCL,FS_DCL],storm:[VS,FS_STORM],sat:[VS,FS_SAT],satr:[VS,FS_SATR],veilw:[VS,FS_VEILW],copy:[VS,FS_COPY],trail:[VS_TRAIL,FS_TRAIL],dot:[VS_DOT,FS_DOT],down:[VS,FS_DOWN],up:[VS,FS_UP],out:[VS,FS_OUT]};
   let done=0; const total=Object.keys(src).length+SP*ST, prog=()=>{ bar.style.width=(++done/total*100)+'%'; };
   for (const k in src) { G[k]=program(...src[k]); prog(); await tick(); }
   const fb=gl.createFramebuffer(); noise=tex(gl.TEXTURE_3D,128,128,128,gl.RGBA8,6,LM,gl.REPEAT); gl.useProgram(G.noise.p); gl.bindVertexArray(vao0); gl.bindFramebuffer(gl.FRAMEBUFFER,fb); gl.viewport(0,0,128,128);
@@ -1422,7 +1512,7 @@ function step(dt) {
   if (dayTo!==null) { let g=dayTo-day; g-=Math.round(g); day=(day+g*Math.min(1,dt*5)+1)%1; relight=1; if (Math.abs(g)<.0008) dayTo=null; }   // 고른 시간까지 빛이 빠르게 흘러간다
   else if (!paused) { day+=dt/CONFIG.daySeconds; if (day>=1) { day-=1; days++; } }
   else if (CONFIG.timeResume!==null&&!touches.size&&(pausedFor+=dt)>CONFIG.timeResume) setPaused(false);
-  stepMood(dt); stepCamera(dt); stepTouches(dt); stepFlyers(dt); stepShips(dt); stepField(dt); stepClouds(dt); stepParticles(dt); stepBolts(dt); stepStorm(dt); stepDist(dt);
+  stepMood(dt); stepCamera(dt); stepTouches(dt); stepFlyers(dt); stepShips(dt); stepField(dt); stepWild(dt); stepClouds(dt); stepParticles(dt); stepBolts(dt); stepStorm(dt); stepDist(dt);
   const on=day>.05&&day<.54, g=(on?1:0)*smooth(.25,.6,wet)*(1-smooth(.08,.4,rainAll))*(1-smooth(.1,.45,gloom)); if (rainbow<.01&&g>.01) bowDir=norm([-Math.sign(Math.cos(Math.PI*(day+.045)/.675)||1)*-.35+cam.f[0],-.16,cam.f[2]]); rainbow+=(g-rainbow)*Math.min(1,dt*.5);
 }
 let last=0, avg=16, seen=0, since=0, gpu=0, block=0, blockT=0, wait=20; const qs=[];
@@ -1512,7 +1602,7 @@ const awake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
 awake(); document.addEventListener('visibilitychange',()=>{ if (!document.hidden) awake(); });
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(()=>location.reload(),1500); });
 load().then(()=>{ try { setMass(JSON.parse(localStorage.getItem('just-cloud'))||{},false); } catch {} try { sound.setMix(JSON.parse(localStorage.getItem('just-cloud-sound'))||{},false); } catch {} CONFIG.cloudSize=SIZE0*MASS.size; stepCamera(.01); addEventListener('resize',resize); resize(); seed(); sound.start(); document.getElementById('load').remove(); canvas.classList.add('on'); if (CONFIG.timeBar) startTimeBar(); if (CONFIG.airBar) startAirBar(); if (CONFIG.cloudBar) startMassBar(); else document.getElementById('natural').parentNode.style.display='none'; startMixer(); if (CONFIG.remote) startRemote(); if (SOFT) info.hidden=false; requestAnimationFrame(t=>{ last=t; loop(t+.1); }); window.ready=true; }).catch(e=>fail('작품을 불러오지 못했습니다.\n'+e.message));
-const sky_=sky; window.sky={sound,setMass,MASS,setField,air:clime,setAir,get film(){return film},set film(v){film=v},get field(){return gnd},hill,get trees(){return trees},endField(){gK=1},highs,sendHigh,sendLink,wakes,get link(){return link},dists,fillDist(){refreshDist(sky_(),1)},storm,get satK(){return satK},step,draw,cam,clouds,setDay(d){day=d;gridAll=1},setDays(d){days=d},setMood,setView,pickHour,setPaused,get relight(){return relight},get view(){return view},sendJet,sendFlock,sendShip,ships,strike,flash,get jet(){return jet},get flock(){return flock},get ov(){return ov},setLevel(l){CONFIG.quality=l;setLevel(l)},get s(){return {T,day,moodName,n:clouds.length,maxW:Math.max(0,...clouds.map(c=>c.w)),maxE:Math.max(0,...clouds.map(c=>c.e)),gloom,rainAll,hailAll,wet,rainbow,touches:touches.size,modes:[...touches.values()].map(t=>t.mode).join(),yaw:cam.yaw,dist:cam.dist,P:P.length,bolts:bolts.length,level,avg,nan:clouds.some(c=>c.p[0]!==c.p[0])}}};
+const sky_=sky; window.sky={get herds(){return herds},set herds(v){herds=v},spook,scare,hitGround,stepWild,sound,setMass,MASS,setField,air:clime,setAir,get film(){return film},set film(v){film=v},get field(){return gnd},hill,get trees(){return trees},endField(){gK=1},highs,sendHigh,sendLink,wakes,get link(){return link},dists,fillDist(){refreshDist(sky_(),1)},storm,get satK(){return satK},step,draw,cam,clouds,setDay(d){day=d;gridAll=1},setDays(d){days=d},setMood,setView,pickHour,setPaused,get relight(){return relight},get view(){return view},sendJet,sendFlock,sendShip,ships,strike,flash,get jet(){return jet},get flock(){return flock},get ov(){return ov},setLevel(l){CONFIG.quality=l;setLevel(l)},get s(){return {T,day,moodName,n:clouds.length,maxW:Math.max(0,...clouds.map(c=>c.w)),maxE:Math.max(0,...clouds.map(c=>c.e)),gloom,rainAll,hailAll,wet,rainbow,touches:touches.size,modes:[...touches.values()].map(t=>t.mode).join(),yaw:cam.yaw,dist:cam.dist,P:P.length,bolts:bolts.length,level,avg,nan:clouds.some(c=>c.p[0]!==c.p[0])}}};
 }
 </script>
 </body>
