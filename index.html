@@ -961,7 +961,7 @@ void main(){
       if(bi<0){ if(nx>1e8) break; t=nx+j*uStep; ls=0.; continue; }
       float sb=sd, te=t*TK, st=uStep*(.55+.075*te)*(1.7-1.1*T)*clamp(pow(uDen.x,-.3),1.,1.7);
       for(int w=0;w<uWn;w++){ vec3 r=p-uWp[w].xyz; float e=dot(r,uWd[w].xyz); r-=uWd[w].xyz*e; sd-=uWp[w].w*mix(.30,.55,uIn)*exp(-dot(r,r)*mix(135.,38.,uIn)/(e*e*TK*TK+1.)); }
-      float bias=.120/uI0[bi].w; if(sd<-bias){ ls=max((-sd-bias)*(.86+.34*j)+st*.5,st*BIG); t+=ls; continue; }
+      float bias=.120/uI0[bi].w; if(sd<-bias){ ls=max((-sd-bias)*(mix(.80,.42,min(abs(rd.y)*1.25,1.))+.16*j)+st*.4,st*mix(BIG,1.,min(abs(rd.y)*1.25,1.))); t+=ls; continue; }
       vec4 a=uI0[bi],b=uI1[bi],c=uI2[bi]; vec3 q=(p-a.xyz)*a.w; q.xz=vec2(b.x*q.x+b.y*q.z,b.x*q.z-b.y*q.x); vec3 m=q+c.z*.37; q.y*=abs(c.w); float lod=max(0.,log2(te*.115));
       vec2 kv=carve(vec3(q.x,q.y-dv*.32-uB1[bi].w*.34,q.z),m,uPh[bi],lod,smoothstep(mix(12.,15.,uDet),7.,te)*step(sd,.16),sd<.09?sd*a.w+.106:9.); if(kv.x>8.){ ls=max(st*mix(NEAR,BIG,smoothstep(.0,.05,kv.x-9.)),(kv.x-9.)/a.w*SKP); t+=ls; continue; } float er=kv.x, wsp=kv.y; if(te<6.5&&sd<.12){ vec2 n4=textureLod(uN,(m-vec3(.3,2.1,-.2)*uPh[bi].x).yxz*19.,0.).rg; er+=mix(1.-n4.r,1.-n4.g,wsp)*.027*smoothstep(6.5,3.6,te); if(te<4.2&&sd<.08){ vec2 n5=textureLod(uN,(m.zyx-vec3(-.2,2.6,.3)*uPh[bi].x)*43.+n4.g*.35,0.).rg; er+=mix(1.-n5.r,1.-n5.g,wsp)*.0125*smoothstep(4.2,2.2,te); } }
       sd+=.106/a.w-er/a.w*mix(1.,.55,smoothstep(.1,.24,sd))+uDen.y/a.w; float d=smoothstep(0.,mix(.030,.125,wsp),sd); d*=mix(d*.6+.4,.62,wsp)*(uIn>.01?mix(smoothstep(.35,1.7,t),.016+.984*pow(smoothstep(.10,3.4,t),2.2),uIn):smoothstep(.35,1.7,t));
